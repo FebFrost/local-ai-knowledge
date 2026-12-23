@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>本地 AI 实践笔记 · Gemini、Codex 与 Anima</title>
+<title>本地 AI 实践笔记 · 图片工作流与通用组件</title>
 <style>
 *{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 header{background:#fbfaf6f7;position:sticky;top:0;z-index:4;border-bottom:1px solid #dadfd9}
@@ -26,9 +26,9 @@ table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-ali
 .architecture span.architecture-tag{color:#00685d;font-weight:600}
 .architecture-arrow{color:#007465;font-size:18px;line-height:1.6}
 .anima-table{overflow-x:auto}.anima-table table{width:100%}
-@media(max-width:480px){html{scroll-padding:112px}nav{height:auto;min-height:84px;gap:4px 15px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%;line-height:1.6}nav a{padding:1px}article{padding-block:30px}.architecture{padding:12px}.architecture-top{gap:7px}.architecture-top>div{padding:9px 5px}.anima-table td:first-child{width:auto}}
+@media(max-width:600px){html{scroll-padding:112px}nav{height:auto;min-height:84px;gap:4px 15px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%;line-height:1.6}nav a{padding:1px}article{padding-block:30px}.architecture{padding:12px}.architecture-top{gap:7px}.architecture-top>div{padding:9px 5px}.anima-table td:first-child{width:auto}}
 </style></head>
-<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="#anima">Anima</a></nav></header>
+<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="#anima">图片工作流</a><a href="#components">通用组件</a></nav></header>
 <main><article id="gemini"><aside><b>本篇目录</b><a href="#gemini-1">恢复 TUN 转发</a><a href="#gemini-2">检查 DNS 和 HTTPS</a><a href="#gemini-3">确认登录结果</a><a href="#gemini-4">排查时间线</a><a href="#top">↑ 返回顶部</a></aside><section><small>01 / Gemini　 ·　 2026.12.23</small><h1>授权完成后又回到登录页</h1><p class="desc">浏览器显示授权完成，桌面端却在换取令牌时超时。通过 Clash 的 DNS、连接日志和 OAuth 回调定位故障。</p><strong class="env">Gemini 1.29.2 · Clash for Windows 0.20.39</strong><h2 id="gemini-1">恢复 TUN 转发</h2>
 <p>浏览器显示 <code>Authorization flow complete. Please close this tab</code>，Gemini 却退回登录页。先看本次登录日志。如果出现 <code>Exchanging authorization code</code>，约 6 秒后报 <code>Failed to exchange auth code. Transport error: 86</code>，可按以下步骤复现本次修复。</p>
 <ol>
@@ -118,7 +118,17 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <li>客户端重开后，独立核对安装日志、Get-AppxPackage、真实进程 ExecutablePath；三者确认新版后才报告“更新成功”。</li>
 </ol>
 </section></article>
-<article id="anima"><aside><b>本篇目录</b><a href="#anima-1">设计思路</a><a href="#anima-2">模型与工作流</a><a href="#anima-3">双语标签检索</a><a href="#anima-4">部署与换机</a><a href="#anima-win">Windows 实测</a><a href="#anima-5">性能实测</a><a href="#anima-6">后续改进</a><a href="#top">↑ 返回顶部</a></aside><section><small>03 / Anima　 ·　 2026.12.23</small><h1>独立生成页面与 ComfyUI 工作流</h1><p class="desc">在 ComfyUI 上运行 Anima Turbo，并实现适合日常出图的独立中文界面。本次完成了模型安装与验收、约十万条双语标签索引、可视化与 API 工作流、生成状态和速度对照。</p><strong class="env">Apple M1 Pro · 32GB · MPS · Anima Turbo v1.2</strong><p><a href="notes/anima-comfyui.md">Markdown 笔记</a> · Windows / NVIDIA 实测通过</p>
+<article id="anima"><aside><b>本篇目录</b><a href="#flow-1">提示词与种子</a><a href="#flow-2">任务与生成时间</a><a href="#flow-3">预览与复现</a><a href="#anima-1">设计思路</a><a href="#anima-2">模型与工作流</a><a href="#anima-3">双语标签检索</a><a href="#anima-4">部署与换机</a><a href="#anima-win">Windows 实测</a><a href="#anima-5">性能实测</a><a href="#anima-6">后续改进</a><a href="#top">↑ 返回顶部</a></aside><section><small>03 / 图片工作流　·　2026.12.24</small><h1>图片工作流</h1>
+<p class="desc">从编辑提示词、提交任务到复现单张图片。以 Anima 为例，约定各生成模型共用的操作，模型特有的参数留给各自的适配器。</p>
+<p><a href="notes/image-workflows.md">交互规范 Markdown</a> · <a href="#components-3">查看器规范</a> · <a href="#anima-win">Windows 实测</a></p>
+<h2 id="flow-1">提示词与种子</h2>
+<ul><li>正负提示词共用候选框。中文或英文检索，@ 检索画师。用上下键选候选，Enter 或 Tab 确认，Esc 收起。补全保留后续文本和分隔符。</li><li>正面提示词支持行内分组。拖选后右键分组，右键色块可收藏、取消收藏或解除分组。提交给模型的是纯文本。收藏、最近使用和草稿保存在当前站点的浏览器存储中。</li><li>种子框依次提供 +1、随机、清空。+1 用于逐张对比，空值按 0 递增。随机立即填入可复用的值，清空后每次提交重新抽取。要复现图片，从预览载入实际种子及参数。</li></ul>
+<h2 id="flow-2">任务与生成时间</h2>
+<ul><li>宽屏在右侧显示历史队列，窄屏移到底部。列表独立滚动、可折叠，区分生成中、等待、失败与已完成。查看旧图或打开大图时，新结果不抢当前选择。</li><li>列表显示完成时刻和耗时，预览补全日期。执行耗时从 execution_start 算到 execution_success，不含排队。用输出文件关联任务，缺少记录时标明文件时间，省略未知耗时。</li><li>验收时连续提交两张不同种子的图。选择第一张，等第二张完成，核对缩略图、时间、提示词、文件路径和回填参数仍指向所选图片。</li></ul>
+<h2 id="flow-3">预览与复现</h2>
+<ul><li>预览工具栏围绕当前图片操作。打开文件夹要定位并选中文件。载入参数读取图片元数据，回填正负提示词、尺寸、采样步数、CFG 和种子。</li><li>复制提示词紧邻载入参数，仅复制所选图片的正面提示词。范围说明放在悬停提示和无障碍描述里。即使已修改编辑区，也以图片记录为准。</li><li>点击预览查看原图。切图要同步选中历史条目，并复位缩放。结束查看后继续操作同一张图片。缩放与手势遵循通用组件规范。</li></ul>
+<h2>Anima × ComfyUI 实践</h2>
+<p>Windows 画室在本机 8200 端口提供编辑与预览，调用 8199 端口的 ComfyUI。下文先记录早期 Mac 同源扩展，再介绍 Windows 部署与实测。</p><strong class="env">Apple M1 Pro · 32GB · MPS · Anima Turbo v1.2</strong><p><a href="notes/anima-comfyui.md">Markdown 笔记</a> · Windows / NVIDIA 实测通过</p>
 <h2 id="anima-1">1. 设计思路：将交互层和推理引擎分开</h2>
 <p>节点编辑器适合表达和研究复杂的数据流，日常生成集中在提示词、种子、画幅和少量采样参数。中文标签补全需要处理输入法、光标、词表查询及键盘交互，直接依赖 ComfyUI 的 widget 和 DOM 会增加版本兼容成本。</p>
 <p>通过轻量扩展注册同源页面 <code>/anima</code>，使用独立 HTML 表单和本地标签 API。ComfyUI 保留原生节点编辑器，负责校验、排队、模型加载、采样和保存。扩展没有新增任何推理节点，无需单独启动 Web 服务。</p>
@@ -155,14 +165,26 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <p>在包含 main.py 的目录启动服务，按实际路径替换工作目录。共享权重需提前配置到 extra_model_paths.yaml。打开 http://127.0.0.1:8199，导入节点图即可运行。也可在另一终端进入工作流仓库，用 Python 运行第二条命令。</p>
 <div class="cmd"><button>复制命令</button><pre><code>.\.venv\Scripts\python.exe main.py --listen 127.0.0.1 --port 8199 --base-directory E:\AnimaLocal --disable-auto-launch --disable-all-custom-nodes --offline</code></pre></div>
 <div class="cmd"><button>复制命令</button><pre><code>python adapters/comfyui.py --port 8199 --width 1024 --height 1024 --seed 57923339229455</code></pre></div>
-<p>本次发布原生节点图和命令行脚本，双语画室扩展仍为 Mac 端实践。参数映射记录节点 ID、输入名和控件下标，便于前端同步更新两份图。后续 Krea、MiniMax 可复用表单和任务状态，分别实现服务调用。</p>
+<p>公开仓库提供原生节点图和命令行脚本，Windows 本地画室通过独立服务运行。参数映射记录节点 ID、输入名和控件下标，便于前端同步更新两份图。后续 Krea、MiniMax 可复用表单和任务状态，分别实现服务调用。</p>
 <h2 id="anima-5">5. M1 Pro 性能实测</h2>
 <p>同一提示词和种子，8 步、batch 1、Euler / Simple。热态单次测试，基础图保存 PNG、其他测试为预览，计时存在少量口径差异。</p>
 <div class="table anima-table"><table><thead><tr><th>分辨率</th><th>计算精度 / Attention</th><th>CFG</th><th>耗时</th></tr></thead><tbody><tr><td>1024²</td><td>BF16 / 默认</td><td>1.5</td><td>142.0 s</td></tr><tr><td>1024²</td><td>FP16 / 默认</td><td>1.5</td><td>101.3 s</td></tr><tr><td>1024²</td><td>FP16 / PyTorch</td><td>1.5</td><td>89.6 s</td></tr><tr><td>1024²</td><td>BF16 / 默认</td><td>1</td><td>68.6 s</td></tr><tr><td>1024²</td><td>FP16 / 默认</td><td>1</td><td>57.8 s</td></tr><tr><td>1024²</td><td>FP16 / PyTorch</td><td>1</td><td><strong>49.3 s</strong></td></tr><tr><td>768²</td><td>FP16 / PyTorch</td><td>1</td><td><strong>26.1 s</strong></td></tr></tbody></table></div>
 <p>CFG 1 跳过负向条件推理。通过 ModelComputeDtype 改运行时精度至 FP16，再切 PyTorch Attention 获得额外收益；模型文件仍为 BF16。1024² 最快实测 2.88 倍提速，尚无多样本画质评估或新设备基准。优化图单独保存，不改变原页面默认行为。</p>
 <h2 id="anima-6">6. 后续改进</h2>
-<p>提取工作流字段映射与输出节点描述，形成独立 schema；加入设备能力探测、快/质预设、多模型与 LoRA、收藏标签、历史图库和任务管理。以固定条件建立跨设备基准，明确 CFG 1 的负面条件限制。当前服务只监听本机；如需开放网络访问，应补充认证和访问控制。</p>
+<p>后续可加入设备能力探测、速度与画质预设、多模型与 LoRA 支持。以固定条件建立跨设备基准，明确 CFG 1 的负面条件限制。当前服务只监听本机；如需开放网络访问，应补充认证和访问控制。</p>
 <p>参考：<a href="https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.49.0">ComfyUI v0.49.0</a> · <a href="https://huggingface.co/circlestone-labs/Anima">Anima 模型卡</a> · <a href="https://github.com/amenorira/danbooru-tags-data-zh">中文标签数据</a></p>
+</section></article>
+<article id="components"><aside><b>本篇目录</b><a href="#components-1">光标候选框</a><a href="#components-2">行内分组与收藏</a><a href="#components-3">图片查看器</a><a href="#components-4">列表与对象操作</a><a href="#top">↑ 返回顶部</a></aside><section>
+<small>04 / 通用组件　·　2026.12.24</small><h1>通用组件</h1>
+<p class="desc">将输入、列表和图片查看行为用于不同项目。组件负责选区、焦点和手势，调用方提供数据、插入规则和对象操作。</p>
+<p><a href="notes/components.md">交互规范 Markdown</a> · <a href="#anima">图片工作流实例</a></p><h2 id="components-1">光标候选框</h2>
+<ul><li>适用于标签、搜索、命令和提及。按输入框实际字体、行高、内容宽度及内边距测量插入点，扣除框内滚动量。优先在光标下方展开，空间不足时向上。</li><li>只替换光标前的匹配片段。保留后面的逗号、换行和未编辑文本。中间插入时按字段的分隔规则补齐间隔。输入法组合阶段不拦截回车。</li><li>验收：测手动换行、自动折行、框内滚动、页面滚动和窗口缩放。光标滚出可见区域时隐藏，返回后复位。</li></ul>
+<h2 id="components-2">行内分组与收藏</h2>
+<ul><li>编辑器保留原生文本选区。颜色只标记范围，解除分组不删文字。复制和提交时不混入样式标记。适合文本片段、筛选条件和常用命令。</li><li>入口放在字段标题旁。右键菜单逐项列出最近使用的六项，去重并按最近使用排序，末项进入收藏子菜单。长项显示省略号，悬停显示全文。</li><li>浮层出现与消失各延迟 0.5 秒。指针进入子菜单时取消关闭计时。点击可直接打开，Esc 收起。</li></ul>
+<h2 id="components-3">图片查看器</h2>
+<ul><li>点击缩略图进入大图，按原始比例适配视口，初始适配尺寸记为 100%。滚轮以指针为中心，每标准刻度放大 1.2 倍或按倒数缩小，触控板保留小数步长。缩放时拦截页面滚动。</li><li>放大后拖动平移。双击在 2 倍和初始状态间切换。提供加减、恢复、全屏和关闭按钮。倍率在中央短暂显示，最后一次操作后 0.7 秒淡出。</li><li>左右键切图，Esc 关闭并将焦点还给触发按钮。图片变化时清除位移和缩放。查看器消费自身快捷键，避免底层页面误操作。</li><li>触控以双指中点为锚。放大后单指只平移，初始倍率下横滑切图。捏合结束前不切换手势，取消指针事件时释放捕获。</li></ul>
+<h2 id="components-4">列表与对象操作</h2>
+<ul><li>队列、附件库和搜索结果都应按稳定标识保存选择。刷新后保留滚动位置。新增项目时，正在检查的对象保持不变。</li><li>对象操作放在详情区，范围说明用悬停提示与无障碍描述。异步返回时重新核对当前选择，避免将上一项的数据写入下一项。</li><li>区分事件发生时间、执行耗时和等待时间。缺失值显示来源或省略，不能用文件修改时间冒充任务完成时间。</li></ul>
 </section></article>
 </main>
 <script>
