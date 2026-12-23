@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面排障笔记 · Gemini 与 Codex</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{background:#fbfaf6f7;position:sticky;top:0;z-index:4;border-bottom:1px solid #dadfd9}
+nav,article{max-width:1120px;padding:0 5%;margin:auto}nav{display:flex;align-items:center;height:74px;gap:24px}nav b{margin-right:auto;letter-spacing:.06em}nav b:before{content:">_";background:#163f40;color:#b9efcc;padding:5px 7px;margin-right:12px;border-radius:6px;font:700 16px monospace}
+a{color:#00685d;text-underline-offset:4px}nav a,aside a{text-decoration:none;color:#425558}nav a{font-weight:600;padding:5px 1px;border-bottom:2px solid transparent}a:hover,nav a.on{color:#007968;border-color:#007968}
+article{display:grid;grid-template-columns:19% minmax(0,1fr);gap:7%;padding-block:66px 88px;border-bottom:1px solid #c9d4ce}
+aside{position:sticky;top:116px;align-self:start;font-size:14px}aside b,small{color:#007465;letter-spacing:.08em;font-weight:700}aside a{display:block;margin:13px 0;line-height:1.65}aside a:last-child{border-top:1px solid #d2ddd6;padding-top:16px;margin-top:24px}
+h1{font-size:clamp(29px,3.1vw,42px);line-height:1.35;margin:14px 0}h2{font-size:23px;line-height:1.5;margin:42px 0 12px;padding-top:24px;border-top:1px solid #d2ddd6}.desc{font-size:18px;color:#475d60;margin:12px 0}.env{font:14px/1.6 Consolas,monospace;color:#556d6d}
+ol{padding-left:1.55em}li{padding-left:6px;margin:12px 0}li::marker{color:#007465;font-weight:700}
+code{font: .91em/1.7 Consolas,monospace;background:#e6efea;color:#12564d;padding:2px 5px;border-radius:4px}
+.cmd{background:#152f35;color:#e0f5ef;border-radius:9px;overflow:hidden;margin:20px 0}.cmd:before{content:'PowerShell';display:inline-block;padding:10px 17px;color:#9dd6c7;font:13px monospace}button{float:right;background:none;border:0;color:#c2ecdf;cursor:pointer;padding:10px 16px}button:hover{color:white;text-decoration:underline}pre{margin:0;overflow:auto;border-top:1px solid #355055;padding:15px 18px;font-size:15px}pre code{color:inherit;padding:0;background:none}
+table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d2ddd6}th{background:#e6efea}td:first-child{width:20%;font-variant-numeric:tabular-nums}
+@media(max-width:760px){aside{display:none}article{display:block;padding-block:34px}nav{gap:15px;font-size:14px;height:60px}nav b:before{margin-right:6px;font-size:12px}h2{margin-top:26px}td,th{padding:8px}td:first-child{width:25%}.desc{font-size:16px}}
+@media print{aside,header,button{display:none}article{display:block;break-before:page;padding:0}pre{white-space:pre-wrap;overflow-wrap:anywhere}.cmd{background:white;color:black}}
+</style></head>
+<body id="top"><header><nav><b>桌面排障笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a></nav></header>
+<main><article id="gemini"><aside><b>本篇目录</b><a href="#gemini-1">恢复 TUN 转发</a><a href="#gemini-2">检查 DNS 和 HTTPS</a><a href="#gemini-3">确认登录结果</a><a href="#gemini-4">排查时间线</a><a href="#top">↑ 返回顶部</a></aside><section><small>01 / Gemini　 ·　 2026.12.23</small><h1>授权完成后又回到登录页</h1><p class="desc">浏览器显示授权完成，桌面端却在换取令牌时超时。通过 Clash 的 DNS、连接日志和 OAuth 回调定位故障。</p><strong class="env">Gemini 1.29.2 · Clash for Windows 0.20.39</strong><h2 id="gemini-1">恢复 TUN 转发</h2>
+<p>浏览器显示 <code>Authorization flow complete. Please close this tab</code>，Gemini 却退回登录页。先看本次登录日志。如果出现 <code>Exchanging authorization code</code>，约 6 秒后报 <code>Failed to exchange auth code. Transport error: 86</code>，可按以下步骤复现本次修复。</p>
+<ol>
+<li>打开 Clash for Windows → General，确认 TUN Mode 已开启，点击旁边的齿轮。记下原始设置。测试机原为 <code>gVisor</code>，System Proxy 已开启，使用 Rule 模式。</li>
+<li>滚动 <strong>左侧</strong> 设置栏到底部，在 TUN Stack 选 <code>system</code>，点击 <strong>Save</strong>。网络可能短暂重连。</li>
+<li>重新打开同一设置，切回 <code>gVisor</code>，再次点击 <strong>Save</strong>。两次分别保存。测试机只停在 system 时 DNS 已恢复，但 HTTPS 连接仍超时。</li>
+<li>用下方命令检查 DNS 和 HTTPS。重新从 Gemini 桌面端发起登录，在新打开的浏览器页面完成授权。以桌面端日志确认结果。</li>
+</ol>
+<h2 id="gemini-2">检查 DNS 和 HTTPS</h2>
+<p>在 PowerShell 运行。下面的地址是测试机当时的 Clash 虚拟网卡 DNS，复用前先核对。测试请求不携带账号信息。</p>
+<div class="cmd"><button>复制命令</button><pre><code class="language-powershell">Get-DnsClientServerAddress -InterfaceAlias Clash -AddressFamily IPv4
+nslookup.exe -timeout=1 -retry=1 -type=A www.googleapis.com 198.18.0.2
+curl.exe --noproxy &quot;*&quot; --max-time 6 -sS -o NUL -w &quot;ip=%{remote_ip} http=%{http_code} dns=%{time_namelookup} total=%{time_total}&quot; -d &quot;grant_type=invalid&quot; https://www.googleapis.com/oauth2/v4/token
+</code></pre></div>
+<p>测试机修复后，DNS 立即返回 Fake-IP <code>198.18.0.6</code>，具体地址可能变化。测试刻意提交无效参数，HTTP 400 表示接口已响应。命令跳过显式代理，仍经过 TUN。Clash 日志同时出现来自 <code>198.18.0.1</code>、发往 <code>www.googleapis.com:443</code> 的连接。<strong>只有真实登录才能验证授权成功。</strong></p>
+<h2 id="gemini-3">确认登录结果</h2>
+<p>查看最近几次登录的关键事件。日志时间带 <code>Z</code>，换算为上海时间需加 8 小时。按最后一次 <code>StartNewOAuth</code> 区分不同尝试。</p>
+<div class="cmd"><button>复制命令</button><pre><code class="language-powershell">Get-Content &quot;$env:LOCALAPPDATA\Google\Gemini\logs\gemini.log&quot; -Tail 500 |
+  Select-String 'StartNewOAuth:|Accepted client|Exchanging authorization code|Remapped curl code|Failed to exchange auth code|Could not get authorization code|Stored credential successfully|startNewOAuth callback'
+</code></pre></div>
+<h2 id="gemini-4">排查时间线</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>上海时间</th>
+<th>观察结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19:32–19:37</td>
+<td>这次等待浏览器回调满 5 分钟后报 <code>Could not get authorization code: 322</code>。若未进入换令牌阶段，先检查是否完成了当前轮授权。</td>
+</tr>
+<tr>
+<td>20:13、20:17</td>
+<td>已收到回调，换令牌约 6 秒后报 <code>curl code 28</code>、<code>Transport error: 86</code>、<code>DEADLINE_EXCEEDED</code>。重启 Clash 和预热 DNS 缓存均未稳定解决。</td>
+</tr>
+<tr>
+<td>20:18</td>
+<td>切到 system 再切回 gVisor 后，两个 Google 令牌接口测试耗时约 0.16～0.41 秒。此前 Clash DNS 查询超时，显式使用测试机代理 <code>127.0.0.1:7890</code> 则能快速收到响应。</td>
+</tr>
+<tr>
+<td>20:19:01–20:19:02</td>
+<td>真实授权开始换令牌后约 1.2 秒出现 <code>Stored credential successfully</code>，随后 <code>startNewOAuth callback 0</code>。登录成功，临时预热任务自动退出。</td>
+</tr>
+</tbody>
+</table></div>
+<p>本次结果支持 TUN 的 DNS 或连接转发异常，未确定具体底层原因。最终保留原来的 gVisor 和节点。未验证单独设置代理环境变量的效果。</p>
+</section></article><article id="codex"><aside><b>本篇目录</b><a href="#codex-1">先核对注册版本</a><a href="#codex-2">下载与签名检查</a><a href="#codex-3">四种失败情形与处理方式</a><a href="#codex-4">安装与验证</a><a href="#top">↑ 返回顶部</a></aside><section><small>02 / Codex　 ·　 2026.12.23</small><h1>离线更新后仍显示旧版本</h1><p class="desc">从安装包签名到实际运行路径，逐步核对 Windows 桌面版的更新结果。适用于排查 MSIX 延迟注册。</p><strong class="env">Windows 10 x64 · PowerShell 5.1</strong><h2 id="codex-1">先核对注册版本</h2>
+<p>在 Windows PowerShell 5.1 中查看已注册的版本和实际运行路径。安装包下载完成、文件已暂存，甚至安装事件显示成功，都可能发生在注册版本切换之前。</p>
+<div class="cmd"><button>复制命令</button><pre><code class="language-powershell">Get-AppxPackage -Name OpenAI.Codex | Format-List Name,Version,Status,InstallLocation
+Get-Process -Name ChatGPT,Codex -ErrorAction SilentlyContinue | Select-Object ProcessName,Path
+</code></pre></div>
+<p>本次 Windows 10 x64 案例从 <code>26.928.2636.0</code> 更新到 <code>26.1215.2850.0</code>，注册状态为 <code>Ok</code>，桌面进程路径也已切换。这里记录的是历史 MSIX 包版本，不能据此推断当前最新版、CLI 版本或账号模型权限。</p>
+<h2 id="codex-2">下载与签名检查</h2>
+<p>参考 <a href="https://learn.chatgpt.com/docs/enterprise/windows-deployment">OpenAI Windows 部署说明</a>。本次使用 <a href="https://persistent.oaistatic.com/codex-app-prod/ChatGPT-x64.msix">官方 x64 MSIX 下载地址</a>。使用前核对当前官方来源。检查签名是否有效，发布者是否与现有安装一致，并对照包内 AppxManifest.xml 的身份、架构和版本。检查不通过时停止安装。</p>
+<p>这次远端清单显示的版本比实际下载包更新。以经过验证的包内版本为准，避免误判或降级。</p>
+<h2 id="codex-3">四种失败情形与处理方式</h2>
+<ol>
+<li>在捆绑 PowerShell 7 中直接运行 Get-AppxPackage，Appx 模块报平台不支持。使用 Windows PowerShell 5.1：<code>C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</code>。</li>
+<li><code>Add-AppxPackage -DeferRegistrationWhenPackagesAreInUse</code> 返回成功，事件 400 也显示 Add 成功，但事件 658 明确标记延迟注册；Get-AppxPackage 和实际运行进程仍是旧版。<strong>暂存成功不等于用户注册已切换。</strong> 手动重新打开客户端后，测试机仍未切换。</li>
+<li>用 Start-Process 从客户端直接启动“关闭客户端后安装”的脚本，脚本日志在关闭客户端时中断，未执行到安装。普通后台进程在测试机这条执行路径中没有可靠存活；具体进程终止机制未单独证明。</li>
+<li>Windows PowerShell 子进程继承捆绑 PowerShell 的 PSModulePath 时，出现 Security.AccessControl 类型数据成员重复错误。成功脚本在开头将 PSModulePath 设为 Windows PowerShell 系统模块目录。</li>
+</ol>
+<p>最终改用 Windows 任务计划程序 COM API，以当前用户 InteractiveToken 独立运行脚本，关闭应用后完成实际注册并重开，成功。</p>
+<h2 id="codex-4">安装与验证</h2>
+<ol>
+<li>查询已安装包和真实运行进程；记录原版本。下载当前官方 x64 MSIX 到本地工作目录。</li>
+<li>验证 Authenticode 签名、发布者、包身份、架构和包内版本，确认确实比测试机新。不要执行第三方评论中的修复脚本。</li>
+<li>保存工作后准备独立的 Windows PowerShell 5.1 脚本。下文是分步片段，需替换路径并补齐版本核验。开头设置：</li>
+</ol>
+<div class="cmd"><button>复制命令</button><pre><code class="language-powershell">$env:PSModulePath = &quot;$env:WINDIR\System32\WindowsPowerShell\v1.0\Modules&quot;
+$ErrorActionPreference = 'Stop'
+</code></pre></div>
+<ol start="4">
+<li>脚本开启日志后，仅停止路径位于 <code>C:\Program Files\WindowsApps\OpenAI.Codex_*\app\</code> 下的 ChatGPT.exe/Codex.exe。不要按笼统的 codex 名称停止所有 CLI/执行器。关闭应用会中断当前聊天执行，先保存未完成的工作。</li>
+<li>通过任务计划程序独立启动脚本：COM 对象 <code>Schedule.Service</code>；当前用户；LogonType=3（InteractiveToken）；RunLevel=0；Exec action 指向系统 Windows PowerShell 5.1，使用 <code>-NoProfile -WindowStyle Hidden -File &quot;脚本绝对路径&quot;</code>。本次非管理员权限即成功，不能保证未来包也不需管理员权限。</li>
+<li>脚本在应用关闭后运行：</li>
+</ol>
+<div class="cmd"><button>复制命令</button><pre><code class="language-powershell">Add-AppxPackage -Path '新包的绝对路径.msix' -ForceApplicationShutdown -ErrorAction Stop
+$installed = Get-AppxPackage -Name OpenAI.Codex
+$installed | Format-List Name,Version,InstallLocation,Status
+# 必须比较 $installed.Version 与本次期望的包内版本，成功后再写成功标记。
+Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Codex_2p2nqsd0c76g0!App'
+</code></pre></div>
+<ol start="7">
+<li>客户端重开后，独立核对安装日志、Get-AppxPackage、真实进程 ExecutablePath；三者确认新版后才报告“更新成功”。</li>
+</ol>
+</section></article></main>
+<script>
+const links=document.querySelectorAll('nav a');
+function highlight(){const active=document.getElementById('codex').getBoundingClientRect().top<140?1:0;links.forEach((a,i)=>a.classList.toggle('on',i===active))}
+addEventListener('scroll',highlight,{passive:true});highlight();
+for(const btn of document.querySelectorAll('button'))btn.onclick=async()=>{
+const block=btn.nextElementSibling;
+try{await navigator.clipboard.writeText(block.textContent);btn.textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents(block);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已选中，请手动复制'}
+setTimeout(()=>btn.textContent='复制命令',2500)}
+</script></body></html>
