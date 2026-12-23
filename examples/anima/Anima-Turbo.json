@@ -1,0 +1,467 @@
+{
+  "last_node_id": 9,
+  "last_link_id": 9,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "title": "01  ·  Anima Turbo 1.2",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        320,
+        95
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "slot_index": 0,
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "anima-turbo-v1.2.safetensors",
+        "default"
+      ],
+      "color": "#233448",
+      "bgcolor": "#283e54"
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "title": "02  ·  Qwen3 文本编码器",
+      "pos": [
+        0,
+        165
+      ],
+      "size": [
+        320,
+        120
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "slot_index": 0,
+          "links": [
+            1,
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "qwen_3_06b_base.safetensors",
+        "stable_diffusion",
+        "default"
+      ],
+      "color": "#233448",
+      "bgcolor": "#283e54"
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "title": "03  ·  Qwen Image VAE",
+      "pos": [
+        0,
+        365
+      ],
+      "size": [
+        320,
+        70
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "slot_index": 0,
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "qwen_image_vae.safetensors"
+      ],
+      "color": "#233448",
+      "bgcolor": "#283e54"
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "title": "正向提示词  ·  输入中文或英文搜标签",
+      "pos": [
+        375,
+        0
+      ],
+      "size": [
+        435,
+        205
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "masterpiece, best quality, scenery, landscape, sunset, ocean, lighthouse, clouds, warm lighting, watercolor, no humans"
+      ],
+      "color": "#16443c",
+      "bgcolor": "#1e3934"
+    },
+    {
+      "id": 5,
+      "type": "CLIPTextEncode",
+      "title": "负向提示词  ·  CFG 大于 1 时生效",
+      "pos": [
+        375,
+        275
+      ],
+      "size": [
+        435,
+        160
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "slot_index": 0,
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "low quality, blurry, watermark, text"
+      ],
+      "color": "#4c2936",
+      "bgcolor": "#3b2933"
+    },
+    {
+      "id": 6,
+      "type": "EmptyLatentImage",
+      "title": "分辨率  ·  宽 × 高 / 批量",
+      "pos": [
+        375,
+        510
+      ],
+      "size": [
+        435,
+        116
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLatentImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ],
+      "color": "#343346",
+      "bgcolor": "#302f40"
+    },
+    {
+      "id": 7,
+      "type": "KSampler",
+      "title": "采样  ·  种子 / 步数 / CFG",
+      "pos": [
+        870,
+        0
+      ],
+      "size": [
+        330,
+        295
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 4
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 5
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "slot_index": 0,
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        57923339229455,
+        "randomize",
+        8,
+        1.5,
+        "euler",
+        "simple",
+        1
+      ],
+      "color": "#343346",
+      "bgcolor": "#302f40"
+    },
+    {
+      "id": 8,
+      "type": "VAEDecode",
+      "title": "图像解码",
+      "pos": [
+        870,
+        365
+      ],
+      "size": [
+        330,
+        75
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 7
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [],
+      "color": "#233448",
+      "bgcolor": "#283e54"
+    },
+    {
+      "id": 9,
+      "type": "SaveImage",
+      "title": "成图  ·  output/Anima",
+      "pos": [
+        1260,
+        0
+      ],
+      "size": [
+        460,
+        625
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage",
+        "cnr_id": "comfy-core"
+      },
+      "widgets_values": [
+        "Anima/Turbo"
+      ],
+      "color": "#16443c",
+      "bgcolor": "#1e3934"
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      4,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      2,
+      0,
+      5,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      1,
+      0,
+      7,
+      0,
+      "MODEL"
+    ],
+    [
+      4,
+      4,
+      0,
+      7,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      5,
+      5,
+      0,
+      7,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      6,
+      0,
+      7,
+      3,
+      "LATENT"
+    ],
+    [
+      7,
+      7,
+      0,
+      8,
+      0,
+      "LATENT"
+    ],
+    [
+      8,
+      3,
+      0,
+      8,
+      1,
+      "VAE"
+    ],
+    [
+      9,
+      8,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.72,
+      "offset": [
+        62,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}

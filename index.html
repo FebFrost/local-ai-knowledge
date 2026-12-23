@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>桌面排障笔记 · Gemini 与 Codex</title>
+<title>本地 AI 实践笔记 · Gemini、Codex 与 Anima</title>
 <style>
 *{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 header{background:#fbfaf6f7;position:sticky;top:0;z-index:4;border-bottom:1px solid #dadfd9}
@@ -15,8 +15,20 @@ code{font: .91em/1.7 Consolas,monospace;background:#e6efea;color:#12564d;padding
 table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d2ddd6}th{background:#e6efea}td:first-child{width:20%;font-variant-numeric:tabular-nums}
 @media(max-width:760px){aside{display:none}article{display:block;padding-block:34px}nav{gap:15px;font-size:14px;height:60px}nav b:before{margin-right:6px;font-size:12px}h2{margin-top:26px}td,th{padding:8px}td:first-child{width:25%}.desc{font-size:16px}}
 @media print{aside,header,button{display:none}article{display:block;break-before:page;padding:0}pre{white-space:pre-wrap;overflow-wrap:anywhere}.cmd{background:white;color:black}}
+
+/* Anima architecture and responsive navigation */
+.architecture{margin:24px 0;padding:18px;background:#f0f4ef;border:1px solid #d2ddd6;border-radius:10px;text-align:center;line-height:1.55}
+.architecture-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.architecture-top>div,.architecture-step{border:1px solid #d2ddd6;background:#fbfaf6;border-radius:8px;padding:12px 10px;min-width:0}
+.architecture-step{margin:auto;max-width:360px}
+.architecture strong{display:block;color:#163f40}
+.architecture span{display:block;color:#556d6d;font-size:13px;margin-top:4px}
+.architecture span.architecture-tag{color:#00685d;font-weight:600}
+.architecture-arrow{color:#007465;font-size:18px;line-height:1.6}
+.anima-table{overflow-x:auto}.anima-table table{width:100%}
+@media(max-width:480px){html{scroll-padding:112px}nav{height:auto;min-height:84px;gap:4px 15px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%;line-height:1.6}nav a{padding:1px}article{padding-block:30px}.architecture{padding:12px}.architecture-top{gap:7px}.architecture-top>div{padding:9px 5px}.anima-table td:first-child{width:auto}}
 </style></head>
-<body id="top"><header><nav><b>桌面排障笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a></nav></header>
+<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="#anima">Anima</a></nav></header>
 <main><article id="gemini"><aside><b>本篇目录</b><a href="#gemini-1">恢复 TUN 转发</a><a href="#gemini-2">检查 DNS 和 HTTPS</a><a href="#gemini-3">确认登录结果</a><a href="#gemini-4">排查时间线</a><a href="#top">↑ 返回顶部</a></aside><section><small>01 / Gemini　 ·　 2026.12.23</small><h1>授权完成后又回到登录页</h1><p class="desc">浏览器显示授权完成，桌面端却在换取令牌时超时。通过 Clash 的 DNS、连接日志和 OAuth 回调定位故障。</p><strong class="env">Gemini 1.29.2 · Clash for Windows 0.20.39</strong><h2 id="gemini-1">恢复 TUN 转发</h2>
 <p>浏览器显示 <code>Authorization flow complete. Please close this tab</code>，Gemini 却退回登录页。先看本次登录日志。如果出现 <code>Exchanging authorization code</code>，约 6 秒后报 <code>Failed to exchange auth code. Transport error: 86</code>，可按以下步骤复现本次修复。</p>
 <ol>
@@ -105,11 +117,53 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <ol start="7">
 <li>客户端重开后，独立核对安装日志、Get-AppxPackage、真实进程 ExecutablePath；三者确认新版后才报告“更新成功”。</li>
 </ol>
-</section></article></main>
+</section></article>
+<article id="anima"><aside><b>本篇目录</b><a href="#anima-1">设计思路</a><a href="#anima-2">模型与工作流</a><a href="#anima-3">双语标签检索</a><a href="#anima-4">部署与换机</a><a href="#anima-5">性能实测</a><a href="#anima-6">后续改进</a><a href="#top">↑ 返回顶部</a></aside><section><small>03 / Anima　 ·　 2026.12.23</small><h1>独立生成页面与 ComfyUI 工作流</h1><p class="desc">在 ComfyUI 上运行 Anima Turbo，并实现适合日常出图的独立中文界面。本次完成了模型安装与验收、约十万条双语标签索引、可视化与 API 工作流、生成状态和速度对照。</p><strong class="env">Apple M1 Pro · 32GB · MPS · Anima Turbo v1.2</strong><p><a href="notes/anima-comfyui.md">Markdown 笔记</a> · Windows / NVIDIA 迁移待验证</p>
+<h2 id="anima-1">1. 设计思路：将交互层和推理引擎分开</h2>
+<p>节点编辑器适合表达和研究复杂的数据流，日常生成集中在提示词、种子、画幅和少量采样参数。中文标签补全需要处理输入法、光标、词表查询及键盘交互，直接依赖 ComfyUI 的 widget 和 DOM 会增加版本兼容成本。</p>
+<p>通过轻量扩展注册同源页面 <code>/anima</code>，使用独立 HTML 表单和本地标签 API。ComfyUI 保留原生节点编辑器，负责校验、排队、模型加载、采样和保存。扩展没有新增任何推理节点，无需单独启动 Web 服务。</p>
+<figure class="architecture" aria-label="独立生成页面和原生节点编辑器共用工作流模板及 ComfyUI 执行引擎">
+<div class="architecture-top"><div><strong>独立生成页</strong><span>正负提示词 · 种子 · 画幅</span><span class="architecture-tag">↔ 本地双语标签 API</span></div><div><strong>原生节点编辑器</strong><span>模型 · 节点图 · 实验配置</span></div></div>
+<div class="architecture-arrow" aria-hidden="true">↓</div>
+<div class="architecture-step"><strong>工作流 JSON</strong><span>API 格式 + 可视化格式</span></div>
+<div class="architecture-arrow" aria-hidden="true">↓</div>
+<div class="architecture-step"><strong>ComfyUI 执行引擎</strong><span>队列 · 采样 · 解码 · 保存</span></div>
+<div class="architecture-arrow" aria-hidden="true">↓</div>
+<div class="architecture-step"><strong>图像与元数据</strong><span>返回预览与任务状态</span></div>
+</figure>
+<p>每个工作流保留两种 JSON，API 格式用于执行，可视化格式用于原生编辑和 PNG 内嵌。页面读取模板，复制并注入本次参数，通过 <code>POST /prompt</code> 入队，以 <code>prompt_id</code> 过滤 WebSocket 进度，并由 <code>/history/{prompt_id}</code> 确认完成，最后通过 <code>/view</code> 显示图像。同一套模式可推广到 LoRA、图生图和其他工作流。</p>
+<h2 id="anima-2">2. 工作流与模型</h2>
+<p>以官方 <a href="https://huggingface.co/circlestone-labs/Anima">Anima</a> v1.2 分离权重为例，总计约 5.63 GB。按 ComfyUI 的模型分类存放，下载后核对大小及 SHA-256。</p>
+<div class="table anima-table"><table><thead><tr><th>目录（相对于 ComfyUI base directory）</th><th>文件</th></tr></thead><tbody><tr><td><code>models/diffusion_models/</code></td><td><code>anima-turbo-v1.2.safetensors</code></td></tr><tr><td><code>models/text_encoders/</code></td><td><code>qwen_3_06b_base.safetensors</code></td></tr><tr><td><code>models/vae/</code></td><td><code>qwen_image_vae.safetensors</code></td></tr></tbody></table></div>
+<p><a href="examples/anima/model-manifest.json">模型清单（下载地址、大小与校验值）</a></p>
+<p>基础图由 9 个内置节点组成，UNETLoader、CLIPLoader、VAELoader、正负 CLIPTextEncode、EmptyLatentImage、KSampler、VAEDecode、SaveImage。</p>
+<ul><li><a href="examples/anima/Anima-Turbo.json">基础可视化工作流</a> · <a href="examples/anima/Anima-Turbo-API.json">基础 API 工作流</a></li><li><a href="examples/anima/Anima-M1-FP16.json">实测 Mac 优化工作流</a>（FP16 + PyTorch Attention）</li></ul>
+<p>示例使用灯塔风景提示词、1024×1024、Euler / Simple、8 步、batch 1。基础 CFG 为 1.5，快速模式切到 1（忽略负向条件）；官方 Turbo 推荐 CFG 1、8～12 步。原生图默认随机种子。API 调用时由页面写入实际种子，并同步可视化 JSON。</p>
+<h2 id="anima-3">3. Danbooru 双语检索</h2>
+<p>使用 <a href="https://github.com/amenorira/danbooru-tags-data-zh">danbooru-tags-data-zh</a> 的通用、角色、作品、画师、元标签 CSV。本次实际索引 100,708 条记录，部分无中文译文。后台按英文、中文与别名文本检索，优先精确匹配、前缀匹配，再按子串与使用量排序；返回至多 16 条候选。</p>
+<p>正负提示词复用候选组件，支持中英文查询、输入法 composition、逗号分词、100ms 防抖、键盘和鼠标确认。中文用于理解与查询，确认后写入实际英文标签；<code>@</code> 搜索画师。原生编辑器也可尝试使用该组件，独立页面自身不依赖内部 widget。</p>
+<h2 id="anima-4">4. 安装、恢复与换机 SOP</h2>
+<ol><li>安装与目标系统匹配的 ComfyUI、Python 和 PyTorch。原环境为 M1 Pro、32GB、ComfyUI 0.49.0、Python 3.12.16、PyTorch 2.16.0（MPS）；新设备先通过 <code>/system_stats</code> 核对 GPU 后端。</li><li>下载上表三个模型。代理以实际 HTTP/mixed 端口为准（案例从 7890 改为 7897）。保留 <code>.part</code> 续传，设置超时和低速重试，显示每个模型的字节进度；网络不稳时用浏览器下载再自动识别、校验并导入。</li><li>SHA-256 全部通过后，导入基础可视化图，先生成 512×512，再生成 1024×1024。确认 PNG 可读、尺寸正确、生成参数可追溯。仅看下载百分比或采样进度不足以判断完成。</li><li>将双语扩展与模板迁到同一 base directory（原项目 <code>custom_nodes/anima_local/</code>、<code>assets/</code>），访问本机 <code>127.0.0.1:8188/anima</code>，检查标签、正负条件、随机 / 固定种子、画幅和预览。原项目图片保存于 <code>output/Anima/</code>。</li><li>Windows / NVIDIA 需重建 CUDA 环境和安装脚本；Mac 的 .command、MPS 测试、wheel 缓存和虚拟环境不可直接复用。在新设备重新测精度、注意力和速度预设，保留已校验的模型与可移植 JSON。</li></ol>
+<p>迁移时保留扩展源码、工作流、模型清单、词库来源和验收流程。模型、词库从官方来源获取，核对上游版本与许可；个人图片、私人提示词、缓存和日志独立管理。本文是经验笔记与示例，独立页面源码和跨平台安装器尚未发布。</p>
+<h2 id="anima-5">5. M1 Pro 性能实测</h2>
+<p>同一提示词和种子，8 步、batch 1、Euler / Simple。热态单次测试，基础图保存 PNG、其他测试为预览，计时存在少量口径差异。</p>
+<div class="table anima-table"><table><thead><tr><th>分辨率</th><th>计算精度 / Attention</th><th>CFG</th><th>耗时</th></tr></thead><tbody><tr><td>1024²</td><td>BF16 / 默认</td><td>1.5</td><td>142.0 s</td></tr><tr><td>1024²</td><td>FP16 / 默认</td><td>1.5</td><td>101.3 s</td></tr><tr><td>1024²</td><td>FP16 / PyTorch</td><td>1.5</td><td>89.6 s</td></tr><tr><td>1024²</td><td>BF16 / 默认</td><td>1</td><td>68.6 s</td></tr><tr><td>1024²</td><td>FP16 / 默认</td><td>1</td><td>57.8 s</td></tr><tr><td>1024²</td><td>FP16 / PyTorch</td><td>1</td><td><strong>49.3 s</strong></td></tr><tr><td>768²</td><td>FP16 / PyTorch</td><td>1</td><td><strong>26.1 s</strong></td></tr></tbody></table></div>
+<p>CFG 1 跳过负向条件推理。通过 ModelComputeDtype 改运行时精度至 FP16，再切 PyTorch Attention 获得额外收益；模型文件仍为 BF16。1024² 最快实测 2.88 倍提速，尚无多样本画质评估或新设备基准。优化图单独保存，不改变原页面默认行为。</p>
+<h2 id="anima-6">6. 后续改进</h2>
+<p>提取工作流字段映射与输出节点描述，形成独立 schema；加入设备能力探测、快/质预设、多模型与 LoRA、收藏标签、历史图库和任务管理。以固定条件建立跨设备基准，明确 CFG 1 的负面条件限制。当前服务只监听本机；如需开放网络访问，应补充认证和访问控制。</p>
+<p>参考：<a href="https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.49.0">ComfyUI v0.49.0</a> · <a href="https://huggingface.co/circlestone-labs/Anima">Anima 模型卡</a> · <a href="https://github.com/amenorira/danbooru-tags-data-zh">中文标签数据</a></p>
+</section></article>
+</main>
 <script>
-const links=document.querySelectorAll('nav a');
-function highlight(){const active=document.getElementById('codex').getBoundingClientRect().top<140?1:0;links.forEach((a,i)=>a.classList.toggle('on',i===active))}
-addEventListener('scroll',highlight,{passive:true});highlight();
+const links=[...document.querySelectorAll('nav a')];
+const sections=links.map(a=>document.getElementById(a.hash.slice(1)));
+function highlight(){
+  const threshold=document.querySelector('header').getBoundingClientRect().height+40;
+  let active=0;
+  sections.forEach((section,i)=>{if(section&&section.getBoundingClientRect().top<=threshold)active=i});
+  links.forEach((a,i)=>{a.classList.toggle('on',i===active);if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+}
+addEventListener('scroll',highlight,{passive:true});addEventListener('resize',highlight);highlight();
 for(const btn of document.querySelectorAll('button'))btn.onclick=async()=>{
 const block=btn.nextElementSibling;
 try{await navigator.clipboard.writeText(block.textContent);btn.textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents(block);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已选中，请手动复制'}
