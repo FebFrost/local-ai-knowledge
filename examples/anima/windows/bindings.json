@@ -1,0 +1,40 @@
+{
+  "output": "9",
+  "fields": {
+    "positive": [
+      "4",
+      "text",
+      0
+    ],
+    "negative": [
+      "5",
+      "text",
+      0
+    ],
+    "width": [
+      "6",
+      "width",
+      0
+    ],
+    "height": [
+      "6",
+      "height",
+      1
+    ],
+    "seed": [
+      "7",
+      "seed",
+      0
+    ],
+    "steps": [
+      "7",
+      "steps",
+      2
+    ],
+    "cfg": [
+      "7",
+      "cfg",
+      3
+    ]
+  }
+}

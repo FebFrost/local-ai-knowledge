@@ -53,7 +53,7 @@ flowchart TD
 2. 下载上表三个模型。代理以实际 HTTP/mixed 端口为准（案例从 7890 改为 7897）。保留 `.part` 续传，设置超时和低速重试，显示每个模型的字节进度；网络不稳时用浏览器下载再自动识别、校验并导入。
 3. SHA-256 全部通过后，导入基础可视化图，先生成 512×512，再生成 1024×1024。确认 PNG 可读、尺寸正确、生成参数可追溯。仅看下载百分比或采样进度不足以判断完成。
 4. 将双语扩展与模板迁到同一 base directory（原项目 `custom_nodes/anima_local/`、`assets/`），访问本机 `127.0.0.1:8188/anima`，检查标签、正负条件、随机 / 固定种子、画幅和预览。原项目图片保存于 `output/Anima/`。
-5. Windows / NVIDIA 需重建 CUDA 环境和安装脚本；Mac 的 .command、MPS 测试、wheel 缓存和虚拟环境不可直接复用。在新设备重新测精度、注意力和速度预设，保留已校验的模型与可移植 JSON。
+5. Windows 优先复用现有 Portable，缺失或不兼容时再隔离安装；Mac 的 .command、MPS 测试、wheel 缓存和虚拟环境不可直接复用。在新设备重新测精度、注意力和速度预设，保留已校验的模型与可移植 JSON。
 
 迁移时保留扩展源码、工作流、模型清单、词库来源和验收流程。模型、词库从官方来源获取，核对上游版本与许可；个人图片、私人提示词、缓存和日志独立管理。本文是经验笔记与示例，独立页面源码和跨平台安装器尚未发布。
 
@@ -78,3 +78,9 @@ CFG 1 跳过负向条件推理。通过 ModelComputeDtype 改运行时精度至 
 提取工作流字段映射与输出节点描述，形成独立 schema；加入设备能力探测、快/质预设、多模型与 LoRA、收藏标签、历史图库和任务管理。以固定条件建立跨设备基准，明确 CFG 1 的负面条件限制。当前服务只监听本机；如需开放网络访问，应补充认证和访问控制。
 
 参考：[ComfyUI v0.49.0](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.49.0) · [Anima 模型卡](https://huggingface.co/circlestone-labs/Anima) · [中文标签数据](https://github.com/amenorira/danbooru-tags-data-zh)
+
+## Windows 本地试跑 · 2026-12-24
+
+[检查步骤](https://febfrost.github.io/local-ai-knowledge/#anima-win) · [原生图](../examples/anima/windows/graph.json) · [API 图](../examples/anima/windows/api.json) · [参数映射](../examples/anima/windows/bindings.json)
+
+沿用现有实例，先核对设备、节点与三种权重。以 512×512、CFG 1、8 步试跑，再检查输出和 PNG 元数据。尚未完成 Windows 真机验证。
