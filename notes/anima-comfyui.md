@@ -1,6 +1,6 @@
 # Anima × ComfyUI 本地生成工作流
 
-2026-12-23 · Apple Silicon 实践记录 · Windows / NVIDIA 迁移待验证
+2026-12-23 · Apple Silicon 实践记录 · Windows / NVIDIA 实测通过
 
 在 ComfyUI 上运行 Anima Turbo，并实现适合日常出图的独立中文界面。本次完成了模型安装与验收、约十万条双语标签索引、可视化与 API 工作流、生成状态和速度对照。
 
@@ -83,4 +83,18 @@ CFG 1 跳过负向条件推理。通过 ModelComputeDtype 改运行时精度至 
 
 [检查步骤](https://febfrost.github.io/local-ai-knowledge/#anima-win) · [原生图](../examples/anima/windows/graph.json) · [API 图](../examples/anima/windows/api.json) · [参数映射](../examples/anima/windows/bindings.json)
 
-沿用现有实例，先核对设备、节点与三种权重。以 512×512、CFG 1、8 步试跑，再检查输出和 PNG 元数据。尚未完成 Windows 真机验证。
+Windows · RTX 4070 Ti SUPER 16 GB · ComfyUI 0.39.2 · PyTorch 2.12.1+cu130。Anima Turbo v1.2 使用固定种子 57923339229455、8 步、Euler / Simple、CFG 1。512×512 用时 1.65 秒，随后 1024×1024 用时 2.31 秒。两张 PNG 均已解码，尺寸、种子、提示词和内嵌工作流参数一致。时间取自 ComfyUI 执行日志，每个尺寸仅跑一次，模型加载与缓存状态不同。
+
+这台电脑同时装有 Portable 0.9.2 和 Desktop 0.39.2。后者已有 Anima 支持和共享模型路径，因此复用 Desktop 的 .venv 与 main.py，用单独的工作目录存放工作流和输出。原有 v1.1 可用，但与 v1.2 大小相同、哈希不同。核对 SHA-256 后，只需补齐 v1.2 主模型，Qwen3 与 VAE 可共享。
+
+[工作流仓库](https://github.com/FebFrost/generation-workflows) · [运行脚本](https://github.com/FebFrost/generation-workflows/blob/main/adapters/comfyui.py)
+
+在包含 main.py 的目录启动服务，按实际路径替换工作目录。共享权重需提前配置到 extra_model_paths.yaml。打开 http://127.0.0.1:8199，导入节点图即可运行。也可在另一终端进入工作流仓库，用 Python 运行第二条命令。
+
+~~~powershell
+# ComfyUI 根目录
+.\.venv\Scripts\python.exe main.py --listen 127.0.0.1 --port 8199 --base-directory E:\AnimaLocal --disable-auto-launch --disable-all-custom-nodes --offline
+
+# 工作流仓库根目录
+python adapters/comfyui.py --port 8199 --width 1024 --height 1024 --seed 57923339229455
+~~~
