@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>本地 AI 实践笔记 · 图片工作流与通用组件</title>
+<title>本地 AI 实践笔记 · 图片工作流、通用组件与 Python 实践</title>
 <style>
 *{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 header{background:#fbfaf6f7;position:sticky;top:0;z-index:4;border-bottom:1px solid #dadfd9}
@@ -26,9 +26,10 @@ table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-ali
 .architecture span.architecture-tag{color:#00685d;font-weight:600}
 .architecture-arrow{color:#007465;font-size:18px;line-height:1.6}
 .anima-table{overflow-x:auto}.anima-table table{width:100%}
-@media(max-width:600px){html{scroll-padding:112px}nav{height:auto;min-height:84px;gap:4px 15px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%;line-height:1.6}nav a{padding:1px}article{padding-block:30px}.architecture{padding:12px}.architecture-top{gap:7px}.architecture-top>div{padding:9px 5px}.anima-table td:first-child{width:auto}}
+@media(max-width:700px){html{scroll-padding:112px}nav{height:auto;min-height:84px;gap:4px 15px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%;line-height:1.6}nav a{padding:1px}article{padding-block:30px}.architecture{padding:12px}.architecture-top{gap:7px}.architecture-top>div{padding:9px 5px}.anima-table td:first-child{width:auto}}
+@media(max-width:420px){nav{gap:3px 10px;font-size:13px}html{scroll-padding:126px}}
 </style></head>
-<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="#anima">图片工作流</a><a href="#components">通用组件</a></nav></header>
+<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="#anima">图片工作流</a><a href="#components">通用组件</a><a href="#python">Python 实践</a></nav></header>
 <main><article id="gemini"><aside><b>本篇目录</b><a href="#gemini-1">恢复 TUN 转发</a><a href="#gemini-2">检查 DNS 和 HTTPS</a><a href="#gemini-3">确认登录结果</a><a href="#gemini-4">排查时间线</a><a href="#top">↑ 返回顶部</a></aside><section><small>01 / Gemini　 ·　 2026.12.23</small><h1>授权完成后又回到登录页</h1><p class="desc">浏览器显示授权完成，桌面端却在换取令牌时超时。通过 Clash 的 DNS、连接日志和 OAuth 回调定位故障。</p><strong class="env">Gemini 1.29.2 · Clash for Windows 0.20.39</strong><h2 id="gemini-1">恢复 TUN 转发</h2>
 <p>浏览器显示 <code>Authorization flow complete. Please close this tab</code>，Gemini 却退回登录页。先看本次登录日志。如果出现 <code>Exchanging authorization code</code>，约 6 秒后报 <code>Failed to exchange auth code. Transport error: 86</code>，可按以下步骤复现本次修复。</p>
 <ol>
@@ -128,7 +129,7 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <h2 id="flow-3">预览与复现</h2>
 <ul><li>预览工具栏围绕当前图片操作。打开文件夹要定位并选中文件。载入参数读取图片元数据，回填正负提示词、尺寸、采样步数、CFG 和种子。</li><li>复制提示词紧邻载入参数，仅复制所选图片的正面提示词。范围说明放在悬停提示和无障碍描述里。即使已修改编辑区，也以图片记录为准。</li><li>点击预览查看原图。切图要同步选中历史条目，并复位缩放。结束查看后继续操作同一张图片。缩放与手势遵循通用组件规范。</li></ul>
 <h2>Anima × ComfyUI 实践</h2>
-<p>Windows 画室在本机 8200 端口提供编辑与预览，调用 8199 端口的 ComfyUI。下文先记录早期 Mac 同源扩展，再介绍 Windows 部署与实测。</p><strong class="env">Apple M1 Pro · 32GB · MPS · Anima Turbo v1.2</strong><p><a href="notes/anima-comfyui.md">Markdown 笔记</a> · Windows / NVIDIA 实测通过</p>
+<p>Windows 画室通过<a href="#python">无控制台桌面入口</a>启动，在本机 8200 端口提供编辑与预览，调用 8199 端口的 ComfyUI。下文先记录早期 Mac 同源扩展，再介绍 Windows 部署与实测。</p><strong class="env">Apple M1 Pro · 32GB · MPS · Anima Turbo v1.2</strong><p><a href="notes/anima-comfyui.md">Markdown 笔记</a> · Windows / NVIDIA 实测通过</p>
 <h2 id="anima-1">1. 设计思路：将交互层和推理引擎分开</h2>
 <p>节点编辑器适合表达和研究复杂的数据流，日常生成集中在提示词、种子、画幅和少量采样参数。中文标签补全需要处理输入法、光标、词表查询及键盘交互，直接依赖 ComfyUI 的 widget 和 DOM 会增加版本兼容成本。</p>
 <p>通过轻量扩展注册同源页面 <code>/anima</code>，使用独立 HTML 表单和本地标签 API。ComfyUI 保留原生节点编辑器，负责校验、排队、模型加载、采样和保存。扩展没有新增任何推理节点，无需单独启动 Web 服务。</p>
@@ -185,6 +186,49 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <ul><li>点击缩略图进入大图，按原始比例适配视口，初始适配尺寸记为 100%。滚轮以指针为中心，每标准刻度放大 1.2 倍或按倒数缩小，触控板保留小数步长。缩放时拦截页面滚动。</li><li>放大后拖动平移。双击在 2 倍和初始状态间切换。提供加减、恢复、全屏和关闭按钮。倍率在中央短暂显示，最后一次操作后 0.7 秒淡出。</li><li>左右键切图，Esc 关闭并将焦点还给触发按钮。图片变化时清除位移和缩放。查看器消费自身快捷键，避免底层页面误操作。</li><li>触控以双指中点为锚。放大后单指只平移，初始倍率下横滑切图。捏合结束前不切换手势，取消指针事件时释放捕获。</li></ul>
 <h2 id="components-4">列表与对象操作</h2>
 <ul><li>队列、附件库和搜索结果都应按稳定标识保存选择。刷新后保留滚动位置。新增项目时，正在检查的对象保持不变。</li><li>对象操作放在详情区，范围说明用悬停提示与无障碍描述。异步返回时重新核对当前选择，避免将上一项的数据写入下一项。</li><li>区分事件发生时间、执行耗时和等待时间。缺失值显示来源或省略，不能用文件修改时间冒充任务完成时间。</li></ul>
+</section></article>
+<article id="python"><aside><b>本篇目录</b><a href="#python-1">入口</a><a href="#python-2">创建快捷方式</a><a href="#python-3">子进程与日志</a><a href="#python-4">画室实例</a><a href="#python-5">排障</a><a href="#top">↑ 返回顶部</a></aside><section>
+<small>05 / Python 实践 · Windows</small><h1>Windows 上双击启动本地 Python 应用</h1><p class="desc">双击桌面图标，浏览器打开应用，后台没有命令行窗口。只要快捷方式写明解释器的完整路径，就不必把 Python 加入 PATH，也不用先激活虚拟环境。</p>
+<p><a href="notes/python-windows-launcher.md">Markdown 笔记</a> · <a href="#anima">图片工作流</a></p>
+<h2 id="python-1">为什么不用配置 PATH</h2>
+<p>只写 <code>python</code> 时，系统需要查找可执行文件。虚拟环境的激活脚本会把 Scripts 目录放到当前终端 PATH 的前面。桌面快捷方式直接指定 <code>pythonw.exe</code> 的绝对路径，省去了查找这一步。</p>
+<p>画室依赖的 Python 解释器和项目依赖仍需可用。其他项目也可以直接指定系统解释器，不强制使用虚拟环境。若程序按名称调用 FFmpeg 等外部工具，也要为这些工具设置路径，或传入完整文件名。</p>
+<p>本机验证时，仅清空测试进程的 PATH，使用画室快捷方式中的 Python 3.13.12 解释器启动测试脚本。父进程和子进程都成功导入 Pillow 12.3.0。测试覆盖解释器和依赖加载，未在空 PATH 下运行整套 GPU 推理。</p>
+<h2 id="python-2">给已有项目加一个桌面入口</h2>
+<p>假设应用位于 <code>D:\My App</code>，入口是 server.py，虚拟环境在 .venv 下。先用同一环境的 python.exe 在 PowerShell 验证启动，确认服务能正常响应后停止测试实例。</p>
+<div class="cmd"><button>复制</button><pre><code>Set-Location &#x27;D:\My App&#x27;
+&amp; &#x27;.\.venv\Scripts\python.exe&#x27; &#x27;.\server.py&#x27; --open</code></pre></div>
+<p>在桌面新建快捷方式，按下面两行分别填写“目标”和“起始位置”。在“更改图标”里选择项目的 .ico 文件。路径有空格时，目标中的解释器与脚本需要分别加引号。</p>
+<div class="cmd"><button>复制</button><pre><code>&quot;D:\My App\.venv\Scripts\pythonw.exe&quot; &quot;D:\My App\server.py&quot; --open</code></pre></div>
+<div class="cmd"><button>复制</button><pre><code>D:\My App</code></pre></div>
+<p><code>--open</code> 是示例应用自己解析的参数。没有实现该选项的项目应去掉它。打开浏览器、检查服务是否就绪和避免重复启动，都需要应用自行处理。</p>
+<h2 id="python-3">让子进程也保持无窗口</h2>
+<p><code>pythonw.exe</code> 负责启动主程序。主程序再调用控制台程序时，Windows 仍可能创建窗口。下面的 Windows 示例假设 worker.py 与入口脚本同目录，使用同一虚拟环境，并将输出和错误追加到日志。</p>
+<div class="cmd"><button>复制</button><pre><code>from pathlib import Path
+import subprocess
+import sys
+
+app = Path(__file__).resolve().parent
+python = Path(sys.prefix) / &quot;Scripts&quot; / &quot;python.exe&quot;
+with (app / &quot;worker.log&quot;).open(&quot;ab&quot;) as log:
+    worker = subprocess.Popen(
+        [str(python), str(app / &quot;worker.py&quot;)],
+        cwd=app,
+        stdin=subprocess.DEVNULL,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )</code></pre></div>
+<p>无控制台时，主程序的标准输出和错误流可能为 None。主程序也应单独配置文件日志。安装目录不可写时，把日志放到用户可写的数据目录。</p>
+<h2 id="python-4">Anima 画室如何复用运行中的服务</h2>
+<p>桌面图标指向 ComfyUI 虚拟环境里的 pythonw.exe，入口脚本位于独立画室目录。解释器、脚本与图标可以分别存放。</p>
+<p>画室尝试监听 <code>127.0.0.1:8200</code>。若端口已占用，先请求 /state 确认画室状态，再复用已有实例。移植到其他项目时，建议校验应用标识，避免把其他服务误认成自己。</p>
+<p>画室通过 8199 端口的 /system_stats 检查 ComfyUI。需要启动时，调用虚拟环境内的 python.exe，并用 CREATE_NO_WINDOW 和 engine.log 处理窗口与日志。浏览器可以先进入画室，等待推理引擎就绪。</p>
+<p>关闭浏览器标签页后，后台进程仍可继续运行。这套入口不注册 Windows 服务，也不会自动开机启动。建议为长期运行的工具提供明确的退出入口。</p>
+<h2 id="python-5">双击后没有反应怎么办</h2>
+<p>先在终端用同一虚拟环境的 python.exe 运行入口，保留原来的参数和起始目录。检查报错、日志、依赖和端口占用。不要仅凭端口号就结束进程。</p>
+<p>移动项目或更换电脑后，检查快捷方式的目标、起始位置和图标路径。虚拟环境通常需要在新位置重建，再重新安装依赖。</p>
+<p>Python 官方文档 · <a href="https://docs.python.org/3/library/venv.html#how-venvs-work">虚拟环境与激活</a> · <a href="https://docs.python.org/3/library/subprocess.html#subprocess.CREATE_NO_WINDOW">子进程窗口</a> · <a href="https://docs.python.org/3/library/sys.html#sys.__stdout__">标准流限制</a></p>
 </section></article>
 </main>
 <script>
