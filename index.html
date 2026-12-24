@@ -30,9 +30,16 @@ table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-ali
 @media(max-width:420px){nav{gap:3px 10px;font-size:13px}html{scroll-padding:126px}}
 .demo{margin:20px 0 24px}.demo>a{display:block;cursor:zoom-in}.demo img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #14373418}
 .demo figcaption{display:flex;align-items:baseline;gap:10px;margin-top:10px;color:#475d60;font-size:14px;line-height:1.65}
-.demo button{float:none;flex:none;padding:5px 11px;border-radius:6px;background:#16544e;color:white;font-size:14px;line-height:1.6;font-weight:600}
-.demo button:hover{background:#007465;text-decoration:none}.demo button[aria-pressed=true]{background:#71411c}
-.media-note{font-size:14px;color:#496467;margin-top:-14px}
+.motion{display:inline-block;position:relative;max-width:100%;vertical-align:middle;isolation:isolate}
+.demo .motion,.motion>a{display:block;cursor:zoom-in}
+.motion img{display:block;opacity:0}
+.motion video,.motion canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.demo .motion video,.demo .motion canvas{border-radius:10px}
+.motion button{position:absolute;top:9px;right:9px;z-index:1;float:none;background:#0c242be8;color:white;border:1px solid #ffffff85;border-radius:20px;padding:7px 14px;font:600 14px/1.5 "Segoe UI",sans-serif;opacity:0;pointer-events:none;transition:opacity .15s}
+.motion:is(:hover,:focus-within,.paused) button{opacity:1;pointer-events:auto}
+.motion button:focus-visible{outline:3px solid #ffa832;outline-offset:2px}
+@media(hover:none),(pointer:coarse){.motion button{opacity:1;pointer-events:auto}}
+@media print{.motion img{opacity:1}.motion video,.motion canvas,.motion button{display:none}}
 @media(max-width:550px){.demo figcaption{flex-direction:column;gap:6px}}
 @media print{.demo{break-inside:avoid}.demo button{display:none}}
 </style></head>
@@ -130,9 +137,9 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <p class="desc">从编辑提示词、提交任务到复现单张图片。以 Anima 为例，约定各生成模型共用的操作，模型特有的参数留给各自的适配器。</p>
 <p><a href="notes/image-workflows.md">交互规范 Markdown</a> · <a href="#components-3">查看器规范</a> · <a href="#anima-win">Windows 实测</a></p>
 
-<figure class="demo" style="max-width:760px"><a href="assets/guides/studio.png" target="_blank" rel="noopener" aria-label="查看原图：画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。"><img id="shot-studio" loading="lazy" width="1256" height="868" src="assets/guides/studio.png" alt="画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。"></a><figcaption><span>画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。</span></figcaption></figure><p class="media-note">以下画室演示使用示例图片和队列数据。点击图片可查看原图。</p>
+<figure class="demo" style="max-width:760px"><a href="assets/guides/studio.png" target="_blank" rel="noopener" aria-label="查看原图：画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。"><img id="shot-studio" loading="lazy" width="1256" height="868" src="assets/guides/studio.png" alt="画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。"></a><figcaption><span>画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。</span></figcaption></figure><p class="media-note">以下画室演示使用示例图片和队列数据。动图自动播放，悬停或聚焦可暂停和继续。点击图片可查看原图。</p>
 <h2 id="flow-1">提示词与种子</h2>
-<figure class="demo" style="max-width:510px"><a href="assets/guides/seed.png" target="_blank" rel="noopener" aria-label="查看原图：同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。"><img id="shot-seed" loading="lazy" width="424" height="108" src="assets/guides/seed.png" alt="同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。"></a><figcaption><button type="button" data-animation="assets/guides/seed.webp" aria-controls="shot-seed" aria-pressed="false">▶ 播放动图</button><span>同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。</span></figcaption></figure>
+<figure class="demo" style="max-width:510px"><a href="assets/guides/seed.webp" target="_blank" rel="noopener" aria-label="查看原图：同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。"><img id="shot-seed" loading="lazy" width="424" height="108" src="assets/guides/seed.webp" data-video="assets/guides/seed.mp4" alt="同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。"></a><figcaption><span>同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。</span></figcaption></figure>
 
 <ul><li>正负提示词共用候选框。中文或英文检索，@ 检索画师。用上下键选候选，Enter 或 Tab 确认，Esc 收起。补全保留后续文本和分隔符。</li><li>正面提示词支持行内分组。拖选后右键分组，右键色块可收藏、取消收藏或解除分组。提交给模型的是纯文本。收藏、最近使用和草稿保存在当前站点的浏览器存储中。</li><li>种子框依次提供 +1、随机、清空。+1 用于逐张对比，空值按 0 递增。随机立即填入可复用的值，清空后每次提交重新抽取。要复现图片，从预览载入实际种子及参数。</li></ul>
 <h2 id="flow-2">任务与生成时间</h2>
@@ -192,15 +199,15 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <small>04 / 通用组件　·　2026.12.24</small><h1>通用组件</h1>
 <p class="desc">将输入、列表和图片查看行为用于不同项目。组件负责选区、焦点和手势，调用方提供数据、插入规则和对象操作。</p>
 <p><a href="notes/components.md">交互规范 Markdown</a> · <a href="#anima">图片工作流实例</a></p><h2 id="components-1">光标候选框</h2>
-<figure class="demo" style="max-width:510px"><a href="assets/guides/complete.png" target="_blank" rel="noopener" aria-label="查看原图：在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。"><img id="shot-complete" loading="lazy" width="424" height="342" src="assets/guides/complete.png" alt="在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。"></a><figcaption><button type="button" data-animation="assets/guides/complete.webp" aria-controls="shot-complete" aria-pressed="false">▶ 播放动图</button><span>在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。</span></figcaption></figure>
+<figure class="demo" style="max-width:510px"><a href="assets/guides/complete.webp" target="_blank" rel="noopener" aria-label="查看原图：在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。"><img id="shot-complete" loading="lazy" width="424" height="342" src="assets/guides/complete.webp" data-video="assets/guides/complete.mp4" alt="在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。"></a><figcaption><span>在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。</span></figcaption></figure>
 
 <ul><li>适用于标签、搜索、命令和提及。按输入框实际字体、行高、内容宽度及内边距测量插入点，扣除框内滚动量。优先在光标下方展开，空间不足时向上。</li><li>只替换光标前的匹配片段。保留后面的逗号、换行和未编辑文本。中间插入时按字段的分隔规则补齐间隔。输入法组合阶段不拦截回车。</li><li>验收：测手动换行、自动折行、框内滚动、页面滚动和窗口缩放。光标滚出可见区域时隐藏，返回后复位。</li></ul>
 <h2 id="components-2">行内分组与收藏</h2>
-<figure class="demo" style="max-width:680px"><a href="assets/guides/groups.png" target="_blank" rel="noopener" aria-label="查看原图：拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。"><img id="shot-groups" loading="lazy" width="640" height="300" src="assets/guides/groups.png" alt="拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。"></a><figcaption><button type="button" data-animation="assets/guides/groups.webp" aria-controls="shot-groups" aria-pressed="false">▶ 播放动图</button><span>拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。</span></figcaption></figure>
+<figure class="demo" style="max-width:680px"><a href="assets/guides/groups.webp" target="_blank" rel="noopener" aria-label="查看原图：拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。"><img id="shot-groups" loading="lazy" width="640" height="300" src="assets/guides/groups.webp" data-video="assets/guides/groups.mp4" alt="拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。"></a><figcaption><span>拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。</span></figcaption></figure>
 
 <ul><li>编辑器保留原生文本选区。颜色只标记范围，解除分组不删文字。复制和提交时不混入样式标记。适合文本片段、筛选条件和常用命令。</li><li>入口放在字段标题旁。右键菜单逐项列出最近使用的六项，去重并按最近使用排序，末项进入收藏子菜单。长项显示省略号，悬停显示全文。</li><li>浮层出现与消失各延迟 0.5 秒。指针进入子菜单时取消关闭计时。点击可直接打开，Esc 收起。</li></ul>
 <h2 id="components-3">图片查看器</h2>
-<figure class="demo" style="max-width:760px"><a href="assets/guides/viewer.png" target="_blank" rel="noopener" aria-label="查看原图：以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。"><img id="shot-viewer" loading="lazy" width="820" height="526" src="assets/guides/viewer.png" alt="以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。"></a><figcaption><button type="button" data-animation="assets/guides/viewer.webp" aria-controls="shot-viewer" aria-pressed="false">▶ 播放动图</button><span>以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。</span></figcaption></figure>
+<figure class="demo" style="max-width:760px"><a href="assets/guides/viewer.webp" target="_blank" rel="noopener" aria-label="查看原图：以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。"><img id="shot-viewer" loading="lazy" width="820" height="526" src="assets/guides/viewer.webp" data-video="assets/guides/viewer.mp4" alt="以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。"></a><figcaption><span>以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。</span></figcaption></figure>
 
 <ul><li>点击缩略图进入大图，按原始比例适配视口，初始适配尺寸记为 100%。滚轮以指针为中心，每标准刻度放大 1.2 倍或按倒数缩小，触控板保留小数步长。缩放时拦截页面滚动。</li><li>放大后拖动平移。双击在 2 倍和初始状态间切换。提供加减、恢复、全屏和关闭按钮。倍率在中央短暂显示，最后一次操作后 0.7 秒淡出。</li><li>左右键切图，Esc 关闭并将焦点还给触发按钮。图片变化时清除位移和缩放。查看器消费自身快捷键，避免底层页面误操作。</li><li>触控以双指中点为锚。放大后单指只平移，初始倍率下横滑切图。捏合结束前不切换手势，取消指针事件时释放捕获。</li></ul>
 <h2 id="components-4">列表与对象操作</h2>
@@ -268,15 +275,6 @@ for(const btn of document.querySelectorAll('.cmd button'))btn.onclick=async()=>{
 const block=btn.nextElementSibling;
 try{await navigator.clipboard.writeText(block.textContent);btn.textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents(block);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已选中，请手动复制'}
 setTimeout(()=>btn.textContent='复制命令',2500)}
-for(const btn of document.querySelectorAll('[data-animation]')){
- const img=document.getElementById(btn.getAttribute('aria-controls'));
- const still=img.getAttribute('src');
- function play(on){
-  img.src=on?btn.dataset.animation:still;
-  btn.setAttribute('aria-pressed',String(on));
-  btn.textContent=on?'■ 停止动图':'▶ 播放动图';
- }
- btn.onclick=()=>play(btn.getAttribute('aria-pressed')!=='true');
- img.addEventListener('error',()=>{if(btn.getAttribute('aria-pressed')==='true')play(false)});
-}
-</script></body></html>
+</script>
+<script src="assets/motion.js"></script>
+</body></html>
