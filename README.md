@@ -8,10 +8,8 @@
 
 - [Gemini · 浏览器授权完成后又回到登录页](https://febfrost.github.io/local-ai-knowledge/#gemini)
 - [Codex · MSIX 离线更新后仍显示旧版本](https://febfrost.github.io/local-ai-knowledge/#codex)
-- [参考图输入](https://febfrost.github.io/local-ai-knowledge/#flow-references) · [逐图说明与排序](https://febfrost.github.io/local-ai-knowledge/#component-reference-input) · [组件源码与接入示例](https://github.com/FebFrost/generation-workflows/tree/main/components/reference-input)
-- [通用组件](https://febfrost.github.io/local-ai-knowledge/#components) · [交互规范](notes/components.md)
-- [图片工作流规范](notes/image-workflows.md) · [Anima × ComfyUI](https://febfrost.github.io/local-ai-knowledge/#anima) · [Markdown 笔记](notes/anima-comfyui.md) · [示例工作流及模型清单](examples/anima/)
-- [Windows · RTX 4070 Ti SUPER 实测](https://febfrost.github.io/local-ai-knowledge/#anima-win) · [工作流与运行脚本](https://github.com/FebFrost/generation-workflows)
+- [图片工作流专题列表页](image-workflows.html)（合并收录两篇专题：[图片工作流 · 功能组件装配与性能测试](workflows.html) / [如何用 Krea 2 出糖水画](krea2-candy.html)）· [交互规范](notes/image-workflows.md) · [Krea 2 笔记](notes/krea2-candy-lora.md) · [Anima 笔记](notes/anima-comfyui.md) · [示例工作流及模型清单](examples/anima/)
+- [通用组件（光标候选框、行内分组、多图输入、图片查看器、列表操作）](https://febfrost.github.io/local-ai-knowledge/#components) · [交互规范](notes/components.md)
 - [Python 实践 · Windows 无控制台启动](https://febfrost.github.io/local-ai-knowledge/#python) · [Markdown 笔记](notes/python-windows-launcher.md)
 
-下载后可直接用浏览器打开 `index.html`。页面使用本地样式和脚本，无需安装依赖。GitHub Pages 从 main 分支根目录发布。
+下载后可直接用浏览器打开 `index.html`、`image-workflows.html`、`workflows.html` 或 `krea2-candy.html`。页面使用本地样式和脚本，无需安装依赖。GitHub Pages 从 main 分支根目录发布。

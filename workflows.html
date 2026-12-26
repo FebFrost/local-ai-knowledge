@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片工作流：功能组件装配、架构部署与性能测试 · 本地 AI 实践笔记</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{background:#fbfaf6f7;position:sticky;top:0;z-index:10;border-bottom:1px solid #dadfd9;backdrop-filter:blur(8px)}
+nav,article{max-width:1160px;padding:0 5%;margin:auto}nav{display:flex;align-items:center;height:74px;gap:24px}nav b{margin-right:auto;letter-spacing:.06em}nav b a{color:inherit;text-decoration:none}nav b:before{content:">_";background:#163f40;color:#b9efcc;padding:5px 7px;margin-right:12px;border-radius:6px;font:700 16px monospace}
+a{color:#00685d;text-underline-offset:4px}nav a,aside a{text-decoration:none;color:#425558}nav a{font-weight:600;padding:5px 1px;border-bottom:2px solid transparent}a:hover,nav a.on{color:#007968;border-color:#007968}
+article{display:grid;grid-template-columns:20% minmax(0,1fr);gap:6%;padding-block:46px 96px}
+aside{position:sticky;top:110px;align-self:start;font-size:14px}aside b,small{color:#007465;letter-spacing:.08em;font-weight:700}aside .toc-part{display:block;margin:18px 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#007465;text-transform:uppercase}aside a{display:block;margin:7px 0;line-height:1.55;padding-left:8px;border-left:2px solid transparent}aside a:hover{border-left-color:#007968;color:#007968}aside a.sep{border-top:1px solid #d2ddd6;border-left:0;padding:14px 0 0;margin-top:18px}
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13.5px;color:#556d6d;margin-bottom:10px}.crumb a{text-decoration:none;font-weight:600}.crumb span.cat{background:#dfeee7;color:#0d5b50;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+h1{font-size:clamp(28px,3.1vw,40px);line-height:1.3;margin:10px 0 12px}
+.meta-bar{display:flex;flex-wrap:wrap;gap:8px 18px;font:13.5px/1.6 Consolas,"Microsoft YaHei",monospace;color:#4f686a;margin:0 0 14px}
+.tag-row{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px}.tag-pill{font-size:12.5px;color:#14584e;background:#e6f1ec;padding:2px 10px;border-radius:99px;font-weight:600}
+.desc{font-size:17.5px;color:#475d60;margin:10px 0 16px}
+.part-head{margin:50px 0 18px;padding:14px 18px;background:#eef5f1;border-left:4px solid #007465;border-radius:0 10px 10px 0}
+.part-head small{display:block;font-size:12px;color:#007465;letter-spacing:.1em}
+.part-head h2{margin:4px 0 0;padding:0;border:0;font-size:24px;color:#143638}
+h3{font-size:19.5px;line-height:1.45;margin:30px 0 10px;padding-top:16px;border-top:1px solid #dbe4df;color:#163f40}
+.comp-badge{display:inline-block;background:#163f40;color:#b9efcc;font:700 11.5px/1 Consolas,monospace;padding:4px 8px;border-radius:5px;letter-spacing:.04em;margin-right:8px;vertical-align:2px}
+.spec-link{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;background:#eef5f1;border:1px solid #c6dcd2;padding:3px 11px;border-radius:99px;text-decoration:none;margin-top:4px}
+.spec-link:hover{border-color:#007968;background:#e2f0e9;text-decoration:none}
+ol{padding-left:1.55em}li{padding-left:6px;margin:9px 0}li::marker{color:#007465;font-weight:700}
+code{font:.9em/1.65 Consolas,monospace;background:#e6efea;color:#12564d;padding:2px 5px;border-radius:4px}
+.cmd{background:#152f35;color:#e0f5ef;border-radius:9px;overflow:hidden;margin:18px 0}.cmd:before{content:'PowerShell';display:inline-block;padding:9px 16px;color:#9dd6c7;font:13px monospace}button{float:right;background:none;border:0;color:#c2ecdf;cursor:pointer;padding:9px 15px}button:hover{color:white;text-decoration:underline}pre{margin:0;overflow:auto;border-top:1px solid #355055;padding:14px 16px;font-size:14.5px}pre code{color:inherit;padding:0;background:none}
+table{border-collapse:collapse;font-size:14.5px;width:100%}td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d2ddd6}th{background:#e6efea;color:#163f40;white-space:nowrap}
+.tbl-wrap{overflow-x:auto;margin:16px 0 22px}
+.badge-yes{display:inline-block;background:#daf3e7;color:#0b5b4e;font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px}
+.badge-opt{display:inline-block;background:#fef3d4;color:#854d0e;font-weight:700;font-size:12px;padding:2px 8px;border-radius:99px}
+.badge-no{display:inline-block;background:#eef2f1;color:#627577;font-weight:600;font-size:12px;padding:2px 8px;border-radius:99px}
+.architecture{margin:22px 0;padding:18px;background:#f0f4ef;border:1px solid #d2ddd6;border-radius:10px;text-align:center;line-height:1.55}
+.architecture-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.architecture-top>div,.architecture-step{border:1px solid #d2ddd6;background:#fbfaf6;border-radius:8px;padding:12px 10px;min-width:0}
+.architecture-step{margin:auto;max-width:390px}
+.architecture strong{display:block;color:#163f40}.architecture span{display:block;color:#556d6d;font-size:13px;margin-top:4px}.architecture span.architecture-tag{color:#00685d;font-weight:600}.architecture-arrow{color:#007465;font-size:18px;line-height:1.6}
+.demo{margin:18px 0 24px}.demo>a{display:block;cursor:zoom-in}.demo img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #14373418}
+.demo figcaption{margin-top:9px;color:#475d60;font-size:14px;line-height:1.6}
+.motion{display:inline-block;position:relative;max-width:100%;vertical-align:middle;isolation:isolate}
+.demo .motion,.motion>a{display:block;cursor:zoom-in}.motion img{display:block;opacity:0}.motion video,.motion canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.demo .motion video,.demo .motion canvas{border-radius:10px}
+.motion button{position:absolute;top:9px;right:9px;z-index:1;float:none;background:#0c242be8;color:white;border:1px solid #ffffff85;border-radius:20px;padding:7px 14px;font:600 14px/1.5 "Segoe UI",sans-serif;opacity:0;pointer-events:none;transition:opacity .15s}
+.motion:is(:hover,:focus-within,.paused) button{opacity:1;pointer-events:auto}
+.sibling-banner{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;margin:20px 0 26px;padding:15px 18px;border-radius:12px;background:#eef5f1;border:1px solid #bfd6cb;text-decoration:none;color:inherit}
+.sibling-banner:hover{border-color:#007968;background:#e4f0ea;text-decoration:none}
+.sibling-banner strong{display:block;color:#163f40;font-size:16.5px}.sibling-banner span{display:block;color:#475d60;font-size:13.5px;margin-top:4px}.sibling-banner b{background:#163f40;color:#b9efcc;padding:7px 14px;border-radius:8px;font-size:13px;white-space:nowrap}
+.shot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 24px}
+.shot-grid figure{margin:0}
+@media(max-width:860px){.shot-grid{grid-template-columns:1fr}}
+@media(max-width:760px){aside{display:none}article{display:block;padding-block:30px}nav{gap:12px;font-size:14px;height:auto;min-height:66px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%}.sibling-banner{grid-template-columns:1fr}.desc{font-size:16px}}
+@media print{aside,header,button{display:none}article{display:block;padding:0}}
+</style></head>
+<body id="top"><header><nav><b><a href="index.html">本地 AI 实践笔记</a></b><a href="index.html#gemini">Gemini</a><a href="index.html#codex">Codex</a><a href="image-workflows.html" class="on" aria-current="page">图片工作流</a><a href="index.html#components">通用组件</a><a href="index.html#python">Python 实践</a></nav></header>
+<main><article>
+<aside>
+  <b>本篇目录</b>
+  <span class="toc-part">一 · 功能组件与模型</span>
+  <a href="#comp-assembly">复用的通用组件</a>
+  <a href="#comp-domain">工作流专有组件</a>
+  <a href="#comp-lora-loader">↳ LoRA 加载器（v1）</a>
+  <a href="#model-matrix">多模型能力对比表</a>
+  <span class="toc-part">二 · 架构与部署</span>
+  <a href="#deploy-arch">交互与引擎解耦架构</a>
+  <a href="#deploy-models">模型清单与双语索引</a>
+  <a href="#deploy-sop">安装、启动与换机 SOP</a>
+  <span class="toc-part">三 · 性能测试</span>
+  <a href="#bench-win">Windows RTX 4070 Ti S</a>
+  <a href="#bench-mac">Apple M1 Pro 实测</a>
+  <a class="sep" href="image-workflows.html">← 返回图片工作流列表</a>
+  <a href="krea2-candy.html">→ 同栏文章：Krea 2 糖水画</a>
+</aside>
+<section>
+<div class="crumb"><a href="image-workflows.html">图片工作流</a> <span>/</span> <span class="cat">工程架构与组件</span></div>
+<h1>图片工作流：功能组件装配、架构部署与性能测试</h1>
+<div class="meta-bar"><span>约 3,100 字</span><span>创建 2026.12.24 · 更新 2026.12.26</span><span>涵盖 6 套本地 ComfyUI 画室</span></div>
+<div class="tag-row"><span class="tag-pill">#ComfyUI</span><span class="tag-pill">#输入图片</span><span class="tag-pill">#LoRA加载器</span><span class="tag-pill">#多模型对比</span><span class="tag-pill">#性能基准</span></div>
+<p class="desc">把日常出图交互拆成「跨项目通用组件 + 图片工作流专有组件」两层，与底层 ComfyUI 推理引擎解耦。跨项目通用组件（光标候选框、行内分组、多图上传、图片查看器、列表操作）统一归档在 <a href="index.html#components">通用组件</a>；而 <strong>LoRA 加载器、种子控制、图生图重绘幅度</strong> 等 AI 绘图专有模块唯一归属本文。</p>
+
+<a class="sibling-banner" href="krea2-candy.html">
+  <div><strong>同栏目实战篇：如何用 Krea 2 出糖水画（同种子 LoRA 对比与 2.3K 实录）</strong><span>包含同种子多 LoRA 滑动/并排切换、5 阶段霜叶圣诞实验、提示词高亮 Diff 与 B 站参考依据。</span></div>
+  <b>阅读实战篇 →</b>
+</a>
+
+<div class="shot-grid">
+  <figure class="demo"><a href="assets/guides/studio.png" target="_blank" rel="noopener"><img loading="lazy" width="1256" height="868" src="assets/guides/studio.png" alt="Anima 标准三栏画室全景"></a><figcaption><span><strong>标准三栏画室</strong>：左侧提示词与参数，中间预览，右侧历史队列（Anima 示例）。</span></figcaption></figure>
+  <figure class="demo"><a href="assets/guides/krea2-studio-lora.png" target="_blank" rel="noopener"><img loading="lazy" width="1024" height="640" src="assets/guides/krea2-studio-lora.png" alt="Krea 2 进阶画室全景"></a><figcaption><span><strong>多组件装配实例</strong>：Krea 2 画室挂载输入图片、LoRA 加载器与 2K/2.3K 预设。</span></figcaption></figure>
+</div>
+
+<!-- ==================== 第一章：功能组件 ==================== -->
+<div class="part-head" id="part-components"><small>CHAPTER 01</small><h2>一、功能组件（通用复用、专有组件与多模型对比）</h2></div>
+<p>判断一个组件放「通用组件」还是「图片工作流」的标准很简单：<strong>换到一个非 AI 绘图的普通项目，还会不会用到它？</strong>按这条边界严格拆分后，全站没有任何组件规范重复维护。</p>
+
+<h3 id="comp-assembly"><span class="comp-badge">跨项目通用</span>1.1 画室复用的通用组件</h3>
+<div class="tbl-wrap"><table>
+  <thead>
+    <tr>
+      <th>画室区域</th>
+      <th>复用的通用组件</th>
+      <th>在图片工作流中的业务绑定</th>
+      <th>规范入口</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>提示词区</strong></td>
+      <td>光标候选框<br>行内分组与收藏</td>
+      <td>绑定 10 万条 Danbooru 中英双语词库（<code>@</code> 搜画师），提交给推理引擎的始终是纯净文本。</td>
+      <td><a href="index.html#components-1">光标候选框 →</a><br><a href="index.html#components-2">行内分组 →</a></td>
+    </tr>
+    <tr>
+      <td><strong>图像条件区</strong></td>
+      <td>输入图片（多图与说明）</td>
+      <td>承载底图或参考图上传、排序与逐图用途标注；无图自动退回纯文生图。</td>
+      <td><a href="index.html#component-reference-input">输入图片规范 →</a></td>
+    </tr>
+    <tr>
+      <td><strong>预览与队列区</strong></td>
+      <td>图片查看器<br>列表与对象操作</td>
+      <td>大图滚轮缩放与左右切图联动历史选中项；按 <code>execution_start → execution_success</code> 计纯执行耗时，看旧图不抢焦点。</td>
+      <td><a href="index.html#components-3">图片查看器 →</a><br><a href="index.html#components-4">列表与操作 →</a></td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h3 id="comp-domain"><span class="comp-badge">工作流专有</span>1.2 图片工作流专有组件</h3>
+<p>以下模块仅用于 AI 图像生成工作流（跨模型复用但脱离绘图场景即无意义），其交互、接口与验收规范唯一维护于此：</p>
+
+<h4>① 种子控制与参数复现工具栏</h4>
+<figure class="demo" style="max-width:500px"><a href="assets/guides/seed.webp" target="_blank" rel="noopener"><img loading="lazy" width="424" height="108" src="assets/guides/seed.webp" data-video="assets/guides/seed.mp4" alt="同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。"></a><figcaption><span>种子控制栏：<code>+1</code>（空值按 0 递增，方便逐张抽卡）、<code>随机</code>（填入固定值）与 <code>清空</code>（每次提交重新抽取）。</span></figcaption></figure>
+<figure class="demo" style="max-width:740px"><a href="assets/guides/selection.png" target="_blank" rel="noopener"><img loading="lazy" width="789" height="274" src="assets/guides/selection.png" alt="选中历史图片后，悬停「复制提示词」可以确认复制范围。"></a><figcaption><span>参数复现栏：「载入参数」从 PNG 元数据一键回填提示词、尺寸、步数、CFG、采样器、种子、参考图与 LoRA 状态；「复制提示词」只复制正面原文，排除适配器拼入的图号前缀。</span></figcaption></figure>
+
+<h4>② 图生图重绘与多图参考适配</h4>
+<ul>
+  <li><strong>单图图生图（重绘幅度 <code>denoise</code>）</strong>：Krea 2、Z-Image Turbo、Anima、JANKU 将首张输入图送入 <code>LoadImage → VAEEncode</code>，由 <code>denoise</code> 滑条控制保底与重绘比例。</li>
+  <li><strong>多图编辑（<code>studio_refs</code>）</strong>：MOSS Image 支持上限 <strong>10 张</strong>（单张缩放长边至 1536 px），按顺序将图片与逐图用途说明一并送入图像编码节点并写入 <code>studio_refs</code>。</li>
+  <li><strong>工作流实测避坑</strong>：纯风格迁移时若参考图包含无关二次元角色且强参考，容易把原图人物带入；建议先裁掉人物、仅保留纯光影/材质块再输入。</li>
+</ul>
+
+<h4 id="comp-lora-loader">③ LoRA 加载器（初版 v1）</h4>
+<p>针对需要多 LoRA 串联（画风 + 光影 + 海报排版 + 角色）的扩散模型，画室在输入图片下方挂载 <strong>LoRA 加载器</strong>：按固定顺序列出 <code>models/loras/</code> 可用权重，支持一键恢复推荐默认、全选/全不选、逐行开关与 <code>Model / CLIP</code> 双权重微调。</p>
+<figure class="demo" style="max-width:420px"><a href="assets/guides/lora-panel.png" target="_blank" rel="noopener"><img loading="lazy" width="339" height="348" src="assets/guides/lora-panel.png" alt="Krea 2 画室中的 LoRA 加载器初版实拍"></a><figcaption><span>初版 v1 实拍（Krea 2 画室）：已启用计数、快捷按钮、逐行开关与 <code>Model / CLIP</code> 双权重框；默认仅勾选 4 个通用糖水/排版 LoRA，角色与写实 LoRA 默认不勾以防串脸。</span></figcaption></figure>
+<ul>
+  <li><strong>调用契约</strong>：后端提供 <code>GET /loras</code>（返回白名单 <code>name / label / default / model / clip</code> 与可选采样器列表），<code>POST /render</code> 接收有序 <code>loras</code> 数组与 <code>sampler</code>，<code>GET /meta</code> 返回 <code>studio_loras</code> 供「载入参数」100% 复现。</li>
+  <li><strong>安全校验与旁路</strong>：服务端拒绝路径穿越和未在 <code>models/loras/</code> 白名单内的文件名，双权重钳制到 <code>[-2.0, 2.0]</code>；当数组为空或全取消时自动旁路，不插入多余 <code>LoraLoader</code> 节点。</li>
+  <li><strong>双图注入与 2K+ 防爆显存</strong>：适配器按选中顺序将 <code>LoraLoader</code> 串联进 API 图与内嵌 PNG 的可视化 Graph 图（确保拖回 ComfyUI 原生编辑器仍可复现）；输出分辨率超过 200 万像素（如 <code>2304×1296</code> / <code>2560×1440</code>）时自动将 <code>VAEDecode</code> 切为 <code>VAEDecodeTiled</code>（tile 512 / overlap 64）。</li>
+  <li><strong>初版验收</strong>：① 取消某项并改权重后刷新页面确认草稿保留；② 点「恢复默认」与「全不选」核对计数同步；③ 生成 4-LoRA 与 0-LoRA 两张图并切换历史点「载入参数」，核对勾选态、双权重与采样器准确回填；④ 成品 PNG 拖回 ComfyUI 原生节点图可完整复现。调参对比见 <a href="krea2-candy.html#lora-lab">Krea 2 同种子 LoRA 实测</a>。</li>
+</ul>
+
+<h3 id="model-matrix"><span class="comp-badge">模型对比</span>1.3 本机 6 套模型画室能力对比表</h3>
+<p>同一套前端组件体系目前已接入本机 6 个独立画室（各自独占画室端口与 ComfyUI 引擎端口）。各模型在<strong>输入图片</strong>、<strong>重绘幅度</strong>、<strong>LoRA 加载器</strong>及适用场景上的差异如下：</p>
+<div class="tbl-wrap"><table>
+  <thead>
+    <tr>
+      <th>模型画室</th>
+      <th>本地端口<br><small style="font-weight:400;letter-spacing:0">画室 / 引擎</small></th>
+      <th>输入图片模式</th>
+      <th>重绘幅度<br><code>denoise</code></th>
+      <th>LoRA 加载器</th>
+      <th>核心定位与典型场景</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Anima Turbo v1.2</strong></td>
+      <td><code>8200 / 8199</code></td>
+      <td>单张底图（图生图，长边 ≤ 1536）</td>
+      <td><span class="badge-yes">支持</span></td>
+      <td><span class="badge-no">未挂载</span></td>
+      <td>8 步极速二次元主力；内置 10 万条 Danbooru 双语补全，适合高频抽卡与构图探索</td>
+    </tr>
+    <tr>
+      <td><strong>Krea 2 Turbo</strong></td>
+      <td><code>8210 / 8209</code></td>
+      <td>单张底图（图生图，长边 ≤ 1536）</td>
+      <td><span class="badge-yes">支持</span></td>
+      <td><span class="badge-yes">v1 首发</span></td>
+      <td><strong>糖水光影与海报排版主力</strong>；多 LoRA 串联、<code>er_sde/euler</code> 切换与 <code>2K/2.3K</code> 分块直出</td>
+    </tr>
+    <tr>
+      <td><strong>MOSS Image</strong></td>
+      <td><code>8220 / 8219</code></td>
+      <td><strong>多图编辑/参考</strong>（上限 <strong>10 张</strong>，单张缩放长边至 <strong>1536</strong>，支持逐图说明与排序）</td>
+      <td><span class="badge-no">原生多图融合</span></td>
+      <td><span class="badge-no">无需 LoRA</span></td>
+      <td>纯中文自然语言理解极强；适合角色 + 画风 + 场景多图拼装与语义级局部修改</td>
+    </tr>
+    <tr>
+      <td><strong>Qwen Image 2.1</strong></td>
+      <td><code>8230 / 8229</code></td>
+      <td>参考图输入（长边 ≤ 1536）</td>
+      <td><span class="badge-no">语义编辑</span></td>
+      <td><span class="badge-no">未挂载</span></td>
+      <td>GGUF 量化 + 白名单扩展；擅长中文语义理解、中英文字排版与复杂指令遵循</td>
+    </tr>
+    <tr>
+      <td><strong>Z-Image Turbo</strong></td>
+      <td><code>8240 / 8239</code></td>
+      <td>单张底图（图生图，长边 ≤ 1536）</td>
+      <td><span class="badge-yes">支持</span></td>
+      <td><span class="badge-no">待接入</span></td>
+      <td>轻量低步数极速出图，适合日常快速草图与轻度图生图重绘</td>
+    </tr>
+    <tr>
+      <td><strong>JANKU v777</strong></td>
+      <td><code>8260 / 8259</code></td>
+      <td>单张底图（图生图，长边 ≤ 1536）</td>
+      <td><span class="badge-yes">支持</span></td>
+      <td><span class="badge-opt">可扩展</span></td>
+      <td>SDXL / NoobAI 体系（通过 <code>models.yaml</code> 复用共享大模型库），兼容成熟二次元标签生态</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<!-- ==================== 第二章：架构与部署 ==================== -->
+<div class="part-head" id="part-deploy"><small>CHAPTER 02</small><h2>二、架构与部署（解耦设计、权重管理与换机 SOP）</h2></div>
+
+<h3 id="deploy-arch">2.1 交互层与 ComfyUI 推理引擎分离</h3>
+<p>ComfyUI 原生节点图适合研究复杂数据流，而日常出图高频集中在提示词、输入图片、LoRA 开关、种子与画幅。我们把表单交互与本地 API（双语词表、输入图片管理、LoRA 扫描）独立出来，底层仍由 ComfyUI 负责队列调度、模型加载、采样与 PNG 元数据内嵌。</p>
+<figure class="architecture" aria-label="独立生成页面和原生节点编辑器共用工作流模板及 ComfyUI 执行引擎">
+  <div class="architecture-top"><div><strong>独立画室页面</strong><span>提示词 · 输入图片 · LoRA 加载器 · 种子</span><span class="architecture-tag">↔ 本地词表 / 图片 / LoRA API</span></div><div><strong>原生节点编辑器</strong><span>模型 · 节点图 · 实验调试</span></div></div>
+  <div class="architecture-arrow" aria-hidden="true">↓</div>
+  <div class="architecture-step"><strong>双份工作流 JSON 模板</strong><span>API 执行图 + 可视化内嵌图（同步注入参数与 LoRA 链）</span></div>
+  <div class="architecture-arrow" aria-hidden="true">↓</div>
+  <div class="architecture-step"><strong>ComfyUI 执行引擎</strong><span>队列 · 采样 · 自动 Tiled VAE 解码 · 保存</span></div>
+  <div class="architecture-arrow" aria-hidden="true">↓</div>
+  <div class="architecture-step"><strong>PNG 成品与完整元数据</strong><span>拖回节点图可复现 · 画室一键回填全部组件状态</span></div>
+</figure>
+
+<h3 id="deploy-models">2.2 模型清单、共享目录与 Danbooru 双语索引</h3>
+<p>以 <a href="https://huggingface.co/circlestone-labs/Anima">Anima Turbo v1.2</a> 分离权重为例（总计约 5.63 GB），按 ComfyUI 标准目录存放并核对 SHA-256；多套画室共用的底模、文本编码器或 VAE 通过 <code>extra_model_paths.yaml</code> / <code>models.yaml</code> 共享，避免重复占用磁盘。</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>目录（相对于 ComfyUI base directory）</th><th>文件</th><th>用途</th></tr></thead>
+  <tbody>
+    <tr><td><code>models/diffusion_models/</code></td><td><code>anima-turbo-v1.2.safetensors</code></td><td>Anima v1.2 主扩散模型</td></tr>
+    <tr><td><code>models/text_encoders/</code></td><td><code>qwen_3_06b_base.safetensors</code></td><td>Qwen3 文本编码器（可跨版本共享）</td></tr>
+    <tr><td><code>models/vae/</code></td><td><code>qwen_image_vae.safetensors</code></td><td>Qwen Image VAE（按规范校验后可跨画室共享）</td></tr>
+  </tbody>
+</table></div>
+<p><strong>双语标签检索</strong>：基于 <a href="https://github.com/amenorira/danbooru-tags-data-zh">danbooru-tags-data-zh</a> 索引 <strong>100,708</strong> 条通用、角色、作品、画师与元标签；按精确匹配 → 前缀 → 子串与频次排序，单次返回至多 16 条，<code>@</code> 专搜画师。</p>
+<p>模板与清单：<a href="examples/anima/model-manifest.json">模型清单</a> · <a href="examples/anima/Anima-Turbo.json">基础可视化工作流</a> · <a href="examples/anima/Anima-Turbo-API.json">基础 API 工作流</a> · <a href="examples/anima/Anima-M1-FP16.json">Mac 优化工作流</a> · <a download="Anima-Local.json" href="examples/anima/windows/graph.json">Windows 可视化图</a> · <a href="https://github.com/FebFrost/generation-workflows">工作流仓库</a></p>
+
+<h3 id="deploy-sop">2.3 安装、无控制台桌面启动与换机 SOP</h3>
+<ol>
+  <li><strong>先查环境再出图</strong>：优先复用现有 ComfyUI Desktop 虚拟环境（本机复用 Desktop 0.39.2 的 <code>.venv</code> 与 <code>main.py</code>），每个画室仅用独立的 <code>--base-directory</code> 隔离工作流、参考图与输出目录，通过 <code>/system_stats</code> 核对 GPU 后端。</li>
+  <li><strong>按需拉起无窗口引擎</strong>：桌面快捷方式直接指向虚拟环境内的 <code>pythonw.exe</code>，画室检测本地引擎端口未就绪时自动以 <code>CREATE_NO_WINDOW</code> 拉起 ComfyUI 并将日志写入 <code>engine.log</code>（完整配置见 <a href="index.html#python">Python 实践 · Windows 双击无窗口启动</a>）。</li>
+  <li><strong>两步校验验收</strong>：权重 SHA-256 全部通过后，先跑 <code>512×512</code> 验证解码与 PNG 元数据可追溯，再固定种子测试 <code>1024×1024</code> 或 <code>16:9</code> 高清画幅。</li>
+  <li><strong>换机边界</strong>：保留画室源码、双份 JSON 模板、模型清单、词库与 <code>models.yaml</code>；Mac 与 Windows 虚拟环境不可混用，私人图片、临时日志与缓存独立管理。</li>
+</ol>
+<div class="cmd"><button>复制命令</button><pre><code>.\.venv\Scripts\python.exe main.py --listen 127.0.0.1 --port 8199 --base-directory E:\AnimaLocal --disable-auto-launch --disable-all-custom-nodes --offline</code></pre></div>
+<div class="cmd"><button>复制命令</button><pre><code>python adapters/comfyui.py --port 8199 --width 1024 --height 1024 --seed 57923339229455</code></pre></div>
+
+<!-- ==================== 第三章：性能测试 ==================== -->
+<div class="part-head" id="part-bench"><small>CHAPTER 03</small><h2>三、性能测试（Windows 独显与 Mac 统一内存实测）</h2></div>
+
+<h3 id="bench-win">3.1 Windows · RTX 4070 Ti SUPER 16 GB 跨模型实测</h3>
+<p><strong>测试环境</strong>：Windows 10/11 x64 · RTX 4070 Ti SUPER 16 GB · ComfyUI 0.39.2 · PyTorch 2.12.1+cu130。下表计时均取自 ComfyUI 执行事件 <code>execution_start → execution_success</code>（不含排队），注明冷/热态与分块解码状态：</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>模型 / 场景</th><th>分辨率</th><th>采样器 / 步数 / CFG</th><th>LoRA / 特性</th><th>实测耗时</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>Anima Turbo v1.2</td><td><code>512×512</code></td><td><code>euler</code> / 8 / 1.0</td><td>0 LoRA</td><td><strong>1.65 s</strong></td><td>固定种子 <code>57923339229455</code>，首次验收</td></tr>
+    <tr><td>Anima Turbo v1.2</td><td><code>1024×1024</code></td><td><code>euler</code> / 8 / 1.0</td><td>0 LoRA</td><td><strong>2.31 s</strong></td><td>同种子紧接热态测试</td></tr>
+    <tr><td>Anima Turbo v1.2（含负面词）</td><td><code>1536×864</code></td><td><code>euler</code> / 10 / 1.5</td><td>0 LoRA</td><td><code>10.4 ~ 11.7 s</code></td><td>CFG &gt; 1 需双分支推理，耗时约翻倍</td></tr>
+    <tr><td>MOSS Image（纯中文）</td><td><code>1536×864</code></td><td>默认配置</td><td>0 LoRA · 纯文生图</td><td><code>23.3 s</code></td><td>保留 3.5 GB 显存预留，直出糖水日落</td></tr>
+    <tr><td>Krea 2 Turbo（裸底模）</td><td><code>1536×864</code></td><td><code>euler</code> / 8 / 1.0</td><td>0 LoRA</td><td><code>15.4 ~ 25.9 s</code></td><td>25.9 s 含冷加载；热态约 15 s</td></tr>
+    <tr><td>Krea 2 Turbo（主力糖水档）</td><td><code>1920×1088</code></td><td><code>er_sde</code> / 12 / 1.0</td><td>4 ~ 5 LoRA</td><td><strong>38.0 ~ 50.0 s</strong></td><td>画质与耗时最均衡档位</td></tr>
+    <tr><td>Krea 2 Turbo（2K 二次精绘）</td><td><code>2560×1440</code></td><td><code>euler</code> / 8 / denoise <code>0.28</code></td><td>4 LoRA + Tiled VAE</td><td><code>77.7 ~ 78.7 s</code></td><td>自动分块解码，16 GB 显存零溢出</td></tr>
+    <tr><td>Krea 2 Turbo（2.3K 单步直出）</td><td><code>2304×1296</code></td><td><code>er_sde</code> / 12 / 1.0</td><td>4 LoRA + Tiled VAE</td><td><strong>89.5 s</strong></td><td>单步原生直出空心白色菱形眼 <code>◇</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="bench-mac">3.2 Apple M1 Pro 32 GB (MPS) 精度与 Attention 实测</h3>
+<p><strong>测试环境</strong>：Apple M1 Pro 32 GB · ComfyUI 0.49.0 · Python 3.12.16 · PyTorch 2.16.0 (MPS) · Anima Turbo v1.2，同一提示词与种子、8 步、batch 1、Euler / Simple（热态单次测试；基础图保存 PNG、其余为预览，存在少量口径差异）：</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>分辨率</th><th>计算精度 / Attention</th><th>CFG</th><th>耗时</th><th>相对基线提速</th></tr></thead>
+  <tbody>
+    <tr><td><code>1024×1024</code></td><td>BF16 / 默认</td><td>1.5</td><td>142.0 s</td><td>1.00×（基线）</td></tr>
+    <tr><td><code>1024×1024</code></td><td>FP16 / 默认</td><td>1.5</td><td>101.3 s</td><td>1.40×</td></tr>
+    <tr><td><code>1024×1024</code></td><td>FP16 / PyTorch Attention</td><td>1.5</td><td>89.6 s</td><td>1.58×</td></tr>
+    <tr><td><code>1024×1024</code></td><td>BF16 / 默认</td><td>1.0</td><td>68.6 s</td><td>2.07×（跳过负面分支）</td></tr>
+    <tr><td><code>1024×1024</code></td><td>FP16 / 默认</td><td>1.0</td><td>57.8 s</td><td>2.46×</td></tr>
+    <tr><td><code>1024×1024</code></td><td>FP16 / PyTorch Attention</td><td>1.0</td><td><strong>49.3 s</strong></td><td><strong>2.88×</strong></td></tr>
+    <tr><td><code>768×768</code></td><td>FP16 / PyTorch Attention</td><td>1.0</td><td><strong>26.1 s</strong></td><td>适合快速构图预演</td></tr>
+  </tbody>
+</table></div>
+<p>小结：Mac MPS 上改运行时 FP16 + PyTorch Attention + CFG 1 可在 1024² 上拿到 2.88 倍提速；Windows RTX 4070 Ti SUPER 上 Anima 仅需 2.3 秒适合高频抽卡，需要极致糖水光影与海报排版时切到 Krea 2 4-LoRA 档位（详看同栏专题 <a href="krea2-candy.html">如何用 Krea 2 出糖水画</a>）。</p>
+<p>参考：<a href="notes/image-workflows.md">交互规范 Markdown</a> · <a href="notes/components.md">组件规范 Markdown</a> · <a href="https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.49.0">ComfyUI v0.49.0</a> · <a href="https://huggingface.co/circlestone-labs/Anima">Anima 模型卡</a></p>
+</section></article></main>
+<script>
+for(const btn of document.querySelectorAll('.cmd button'))btn.onclick=async()=>{
+  const block=btn.nextElementSibling;
+  try{await navigator.clipboard.writeText(block.textContent);btn.textContent='已复制'}catch{const r=document.createRange();r.selectNodeContents(block);const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已选中'}
+  setTimeout(()=>btn.textContent='复制命令',2500);
+};
+</script>
+<script src="assets/motion.js"></script>
+</body></html>

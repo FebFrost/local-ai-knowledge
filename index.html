@@ -42,8 +42,14 @@ table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-ali
 @media print{.motion img{opacity:1}.motion video,.motion canvas,.motion button{display:none}}
 @media(max-width:550px){.demo figcaption{flex-direction:column;gap:6px}}
 @media print{.demo{break-inside:avoid}.demo button{display:none}}
+.moved-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:20px 24px;border-radius:14px;background:#eef5f1;border:1px solid #c3d9cf}
+.moved-bar h2{margin:0 0 6px;padding:0;border:0;font-size:21px;color:#143638}
+.moved-bar p{margin:0;font-size:14.5px;color:#475d60}
+.moved-btn{display:inline-block;background:#163f40;color:#d6f7e2;text-decoration:none;font-weight:700;font-size:14.5px;padding:10px 18px;border-radius:10px;white-space:nowrap}
+.moved-btn:hover{background:#00685d;color:#fff;text-decoration:none}
+#anima{padding-block:34px}
 </style></head>
-<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="#anima">图片工作流</a><a href="#components">通用组件</a><a href="#python">Python 实践</a></nav></header>
+<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="image-workflows.html">图片工作流</a><a href="#components">通用组件</a><a href="#python">Python 实践</a></nav></header>
 <main><article id="gemini"><aside><b>本篇目录</b><a href="#gemini-1">恢复 TUN 转发</a><a href="#gemini-2">检查 DNS 和 HTTPS</a><a href="#gemini-3">确认登录结果</a><a href="#gemini-4">排查时间线</a><a href="#top">↑ 返回顶部</a></aside><section><small>01 / Gemini　 ·　 2026.12.23</small><h1>授权完成后又回到登录页</h1><p class="desc">浏览器显示授权完成，桌面端却在换取令牌时超时。通过 Clash 的 DNS、连接日志和 OAuth 回调定位故障。</p><strong class="env">Gemini 1.29.2 · Clash for Windows 0.20.39</strong><h2 id="gemini-1">恢复 TUN 转发</h2>
 <p>浏览器显示 <code>Authorization flow complete. Please close this tab</code>，Gemini 却退回登录页。先看本次登录日志。如果出现 <code>Exchanging authorization code</code>，约 6 秒后报 <code>Failed to exchange auth code. Transport error: 86</code>，可按以下步骤复现本次修复。</p>
 <ol>
@@ -133,79 +139,20 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <li>客户端重开后，独立核对安装日志、Get-AppxPackage、真实进程 ExecutablePath；三者确认新版后才报告“更新成功”。</li>
 </ol>
 </section></article>
-<article id="anima"><aside><b>本篇目录</b><a href="#flow-1">提示词与种子</a><a href="#flow-references">参考图输入与复现</a><a href="#flow-2">任务与生成时间</a><a href="#flow-3">预览与复现</a><a href="#anima-1">设计思路</a><a href="#anima-2">模型与工作流</a><a href="#anima-3">双语标签检索</a><a href="#anima-4">部署与换机</a><a href="#anima-win">Windows 实测</a><a href="#anima-5">性能实测</a><a href="#anima-6">后续改进</a><a href="#top">↑ 返回顶部</a></aside><section><small>03 / 图片工作流　·　2026.12.25</small><h1>图片工作流</h1>
-<p class="desc">从编辑提示词、添加参考图到复现单张图片。Anima 示例演示文生图，MOSS Image 示例演示多图参考。</p>
-<p><a href="notes/image-workflows.md">交互规范 Markdown</a> · <a href="#flow-references">参考图输入</a> · <a href="#components-3">查看器规范</a> · <a href="#anima-win">Windows 实测</a></p>
-
-<figure class="demo" style="max-width:760px"><a href="assets/guides/studio.png" target="_blank" rel="noopener" aria-label="查看原图：画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。"><img id="shot-studio" loading="lazy" width="1256" height="868" src="assets/guides/studio.png" alt="画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。"></a><figcaption><span>画室全景。左侧编辑提示词与参数，中间预览，右侧切换历史图片。</span></figcaption></figure><p class="media-note">以下画室演示使用示例图片和队列数据。动图自动播放，悬停或聚焦可暂停和继续。点击图片可查看原图。</p>
-<h2 id="flow-1">提示词与种子</h2>
-<figure class="demo" style="max-width:510px"><a href="assets/guides/seed.webp" target="_blank" rel="noopener" aria-label="查看原图：同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。"><img id="shot-seed" loading="lazy" width="424" height="108" src="assets/guides/seed.webp" data-video="assets/guides/seed.mp4" alt="同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。"></a><figcaption><span>同一种子加 1 后变为 4281。点「随机」保留新值，点「清空」恢复每次随机。</span></figcaption></figure>
-
-<ul><li>正负提示词共用候选框。中文或英文检索，@ 检索画师。用上下键选候选，Enter 或 Tab 确认，Esc 收起。补全保留后续文本和分隔符。</li><li>正面提示词支持行内分组。拖选后右键分组，右键色块可收藏、取消收藏或解除分组。提交给模型的是纯文本。收藏、最近使用和草稿保存在当前站点的浏览器存储中。</li><li>种子框依次提供 +1、随机、清空。+1 用于逐张对比，空值按 0 递增。随机立即填入可复用的值，清空后每次提交重新抽取。要复现图片，从预览载入实际种子及参数。</li></ul>
-<h2 id="flow-references">参考图输入与复现</h2>
-<p>参考图是图片工作流的标准可选输入。画室在画面描述下方提供参考区，张数和用途由模型适配器决定。无图时沿用文生图流程。纯文生图模型应隐藏或禁用入口，收到非空引用时明确提示不支持。</p>
-<p>例如，画一间黄昏的阅览室。主提示词写构图、人物动作和光线。给教材照片填「桌上的教材，只参考封面配色」，给夕阳照片填「窗外的黄昏，参考光线和色温」。调整顺序后，正文里手写的图号也要核对。</p>
-<ul><li>提交前按列表顺序配对图片和说明。适配器把实际图片送入图像编码节点，并将用途对应到同一张图。检查节点连线可确认图片已经参与推理。</li><li>载入参数时一并恢复参考图、顺序和用途。载入没有参考图的旧记录要清空列表。「复制提示词」只复制原始正面文本，排除适配器追加的图号和说明。</li><li>换机时同步输入文件。若缩略图显示缺失，按原顺序重新添加图片和用途后再生成。分享前检查 PNG 内的提示词、用途和文件名。</li></ul>
-<p>MOSS Image 画室实测支持多图。当前最多 10 张，每张不超过 20 MB 和 4000 万像素。上传后按比例缩至长边不超过 1536 像素，保存到 input/refs。PNG 的 studio_refs 记录原文和有序引用，不内嵌参考图原件。上述限制仅适用于这个实现。</p>
-<p>在人物参考测试中，同时输入头像和全身立绘有时会多画一人。可先保留一张全身图，把说明限定为服饰和发型，动作写进正文。仍需检查最终人数、姿势和书脊文字。</p>
-<p><a href="#component-reference-input">多图输入与逐图说明</a> · <a href="https://github.com/FebFrost/generation-workflows/tree/main/components/reference-input">接入示例与验收</a></p>
-<h2 id="flow-2">任务与生成时间</h2>
-<ul><li>宽屏在右侧显示历史队列，窄屏移到底部。列表独立滚动、可折叠，区分生成中、等待、失败与已完成。查看旧图或打开大图时，新结果不抢当前选择。</li><li>列表显示完成时刻和耗时，预览补全日期。执行耗时从 execution_start 算到 execution_success，不含排队。用输出文件关联任务，缺少记录时标明文件时间，省略未知耗时。</li><li>验收时连续提交两张不同种子的图。选择第一张，等第二张完成，核对缩略图、时间、提示词、文件路径和回填参数仍指向所选图片。</li></ul>
-<h2 id="flow-3">预览与复现</h2>
-<figure class="demo" style="max-width:760px"><a href="assets/guides/selection.png" target="_blank" rel="noopener" aria-label="查看原图：选中历史图片后，悬停「复制提示词」可以确认复制范围。"><img id="shot-selection" loading="lazy" width="789" height="274" src="assets/guides/selection.png" alt="选中历史图片后，悬停「复制提示词」可以确认复制范围。"></a><figcaption><span>选中历史图片后，悬停「复制提示词」可以确认复制范围。</span></figcaption></figure>
-
-<ul><li>预览工具栏围绕当前图片操作。打开文件夹要定位并选中文件。载入参数读取图片元数据，回填正负提示词、尺寸、采样步数、CFG 和种子。支持参考图的画室同时恢复图片和逐图说明。</li><li>复制提示词紧邻载入参数，仅复制所选图片的正面提示词。范围说明放在悬停提示和无障碍描述里。即使已修改编辑区，也以图片记录为准。</li><li>点击预览查看原图。切图要同步选中历史条目，并复位缩放。结束查看后继续操作同一张图片。缩放与手势遵循通用组件规范。</li></ul>
-<h2>Anima × ComfyUI 实践</h2>
-<p>Windows 画室通过<a href="#python">无控制台桌面入口</a>启动，在本机 8200 端口提供编辑与预览，调用 8199 端口的 ComfyUI。下文先记录早期 Mac 同源扩展，再介绍 Windows 部署与实测。</p><strong class="env">Apple M1 Pro · 32GB · MPS · Anima Turbo v1.2</strong><p><a href="notes/anima-comfyui.md">Markdown 笔记</a> · Windows / NVIDIA 实测通过</p>
-<h2 id="anima-1">1. 设计思路：将交互层和推理引擎分开</h2>
-<p>节点编辑器适合表达和研究复杂的数据流，日常生成集中在提示词、种子、画幅和少量采样参数。中文标签补全需要处理输入法、光标、词表查询及键盘交互，直接依赖 ComfyUI 的 widget 和 DOM 会增加版本兼容成本。</p>
-<p>通过轻量扩展注册同源页面 <code>/anima</code>，使用独立 HTML 表单和本地标签 API。ComfyUI 保留原生节点编辑器，负责校验、排队、模型加载、采样和保存。扩展没有新增任何推理节点，无需单独启动 Web 服务。</p>
-<figure class="architecture" aria-label="独立生成页面和原生节点编辑器共用工作流模板及 ComfyUI 执行引擎">
-<div class="architecture-top"><div><strong>独立生成页</strong><span>正负提示词 · 种子 · 画幅</span><span class="architecture-tag">↔ 本地双语标签 API</span></div><div><strong>原生节点编辑器</strong><span>模型 · 节点图 · 实验配置</span></div></div>
-<div class="architecture-arrow" aria-hidden="true">↓</div>
-<div class="architecture-step"><strong>工作流 JSON</strong><span>API 格式 + 可视化格式</span></div>
-<div class="architecture-arrow" aria-hidden="true">↓</div>
-<div class="architecture-step"><strong>ComfyUI 执行引擎</strong><span>队列 · 采样 · 解码 · 保存</span></div>
-<div class="architecture-arrow" aria-hidden="true">↓</div>
-<div class="architecture-step"><strong>图像与元数据</strong><span>返回预览与任务状态</span></div>
-</figure>
-<p>每个工作流保留两种 JSON，API 格式用于执行，可视化格式用于原生编辑和 PNG 内嵌。页面读取模板，复制并注入本次参数，通过 <code>POST /prompt</code> 入队，以 <code>prompt_id</code> 过滤 WebSocket 进度，并由 <code>/history/{prompt_id}</code> 确认完成，最后通过 <code>/view</code> 显示图像。同一套模式可推广到 LoRA、图生图和其他工作流。</p>
-<h2 id="anima-2">2. 工作流与模型</h2>
-<p>以官方 <a href="https://huggingface.co/circlestone-labs/Anima">Anima</a> v1.2 分离权重为例，总计约 5.63 GB。按 ComfyUI 的模型分类存放，下载后核对大小及 SHA-256。</p>
-<div class="table anima-table"><table><thead><tr><th>目录（相对于 ComfyUI base directory）</th><th>文件</th></tr></thead><tbody><tr><td><code>models/diffusion_models/</code></td><td><code>anima-turbo-v1.2.safetensors</code></td></tr><tr><td><code>models/text_encoders/</code></td><td><code>qwen_3_06b_base.safetensors</code></td></tr><tr><td><code>models/vae/</code></td><td><code>qwen_image_vae.safetensors</code></td></tr></tbody></table></div>
-<p><a href="examples/anima/model-manifest.json">模型清单（下载地址、大小与校验值）</a></p>
-<p>基础图由 9 个内置节点组成，UNETLoader、CLIPLoader、VAELoader、正负 CLIPTextEncode、EmptyLatentImage、KSampler、VAEDecode、SaveImage。</p>
-<ul><li><a href="examples/anima/Anima-Turbo.json">基础可视化工作流</a> · <a href="examples/anima/Anima-Turbo-API.json">基础 API 工作流</a></li><li><a href="examples/anima/Anima-M1-FP16.json">实测 Mac 优化工作流</a>（FP16 + PyTorch Attention）</li></ul>
-<p>示例使用灯塔风景提示词、1024×1024、Euler / Simple、8 步、batch 1。基础 CFG 为 1.5，快速模式切到 1（忽略负向条件）；官方 Turbo 推荐 CFG 1、8～12 步。原生图默认随机种子。API 调用时由页面写入实际种子，并同步可视化 JSON。</p>
-<h2 id="anima-3">3. Danbooru 双语检索</h2>
-<p>使用 <a href="https://github.com/amenorira/danbooru-tags-data-zh">danbooru-tags-data-zh</a> 的通用、角色、作品、画师、元标签 CSV。本次实际索引 100,708 条记录，部分无中文译文。后台按英文、中文与别名文本检索，优先精确匹配、前缀匹配，再按子串与使用量排序；返回至多 16 条候选。</p>
-<p>正负提示词复用候选组件，支持中英文查询、输入法 composition、逗号分词、100ms 防抖、键盘和鼠标确认。中文用于理解与查询，确认后写入实际英文标签；<code>@</code> 搜索画师。原生编辑器也可尝试使用该组件，独立页面自身不依赖内部 widget。</p>
-<h2 id="anima-4">4. 安装、恢复与换机 SOP</h2>
-<ol><li>安装与目标系统匹配的 ComfyUI、Python 和 PyTorch。原环境为 M1 Pro、32GB、ComfyUI 0.49.0、Python 3.12.16、PyTorch 2.16.0（MPS）；新设备先通过 <code>/system_stats</code> 核对 GPU 后端。</li><li>下载上表三个模型。代理以实际 HTTP/mixed 端口为准（案例从 7890 改为 7897）。保留 <code>.part</code> 续传，设置超时和低速重试，显示每个模型的字节进度；网络不稳时用浏览器下载再自动识别、校验并导入。</li><li>SHA-256 全部通过后，导入基础可视化图，先生成 512×512，再生成 1024×1024。确认 PNG 可读、尺寸正确、生成参数可追溯。仅看下载百分比或采样进度不足以判断完成。</li><li>将双语扩展与模板迁到同一 base directory（原项目 <code>custom_nodes/anima_local/</code>、<code>assets/</code>），访问本机 <code>127.0.0.1:8188/anima</code>，检查标签、正负条件、随机 / 固定种子、画幅和预览。原项目图片保存于 <code>output/Anima/</code>。</li><li>Windows 先检查已有 Portable 环境，缺失或不兼容时再单独部署；Mac 的 .command、MPS 测试、wheel 缓存和虚拟环境不可直接复用。在新设备重新测精度、注意力和速度预设，保留已校验的模型与可移植 JSON。</li></ol>
-<p>迁移时保留扩展源码、工作流、模型清单、词库来源和验收流程。模型、词库从官方来源获取，核对上游版本与许可；个人图片、私人提示词、缓存和日志独立管理。本文是经验笔记与示例，独立页面源码和跨平台安装器尚未发布。</p>
-<h2 id="anima-win">Windows · RTX 4070 Ti SUPER 实测</h2>
-<p><strong>先检查，再出图。</strong> 在已有目录找 <code>python_embeded</code>、<code>ComfyUI/main.py</code> 和启动批处理。保留原环境，用原入口启动。打开本机 <code>http://127.0.0.1:8188/system_stats</code> 核对设备和 PyTorch，端口以启动日志为准。</p>
-<p><a download="Anima-Local.json" href="examples/anima/windows/graph.json">下载可视化工作流</a>　·　<a href="examples/anima/windows/api.json">API 模板</a>　·　<a href="examples/anima/windows/bindings.json">参数映射</a></p>
-<ol><li>在新标签页载入可视化图，核对三个模型下拉框。缺文件时优先检查共享模型路径和外部目录配置，再对照模型清单补齐。</li><li>首张用 512×512、8 步、Euler / Simple、CFG 1、随机种子。需要负向提示词时改为 CFG 1.5。沿用实例默认精度和注意力实现。</li><li>在输出目录的 <code>Anima</code> 子目录找到 Local 前缀的 PNG。检查尺寸和内容，拖回编辑器验证参数。固定种子后再测 1024×1024。</li></ol>
-<p><strong>Windows · RTX 4070 Ti SUPER 16 GB · ComfyUI 0.39.2 · PyTorch 2.12.1+cu130。Anima Turbo v1.2 使用固定种子 57923339229455、8 步、Euler / Simple、CFG 1。512×512 用时 1.65 秒，随后 1024×1024 用时 2.31 秒。两张 PNG 均已解码，尺寸、种子、提示词和内嵌工作流参数一致。时间取自 ComfyUI 执行日志，每个尺寸仅跑一次，模型加载与缓存状态不同。</strong></p>
-<p>这台电脑同时装有 Portable 0.9.2 和 Desktop 0.39.2。后者已有 Anima 支持和共享模型路径，因此复用 Desktop 的 .venv 与 main.py，用单独的工作目录存放工作流和输出。原有 v1.1 可用，但与 v1.2 大小相同、哈希不同。核对 SHA-256 后，只需补齐 v1.2 主模型，Qwen3 与 VAE 可共享。</p>
-<p><a href="https://github.com/FebFrost/generation-workflows">生成工作流仓库</a> · <a href="https://github.com/FebFrost/generation-workflows/tree/main/workflows/anima">Anima 模板</a> · <a href="https://github.com/FebFrost/generation-workflows/blob/main/adapters/comfyui.py">Python 运行脚本</a></p>
-<p>在包含 main.py 的目录启动服务，按实际路径替换工作目录。共享权重需提前配置到 extra_model_paths.yaml。打开 http://127.0.0.1:8199，导入节点图即可运行。也可在另一终端进入工作流仓库，用 Python 运行第二条命令。</p>
-<div class="cmd"><button>复制命令</button><pre><code>.\.venv\Scripts\python.exe main.py --listen 127.0.0.1 --port 8199 --base-directory E:\AnimaLocal --disable-auto-launch --disable-all-custom-nodes --offline</code></pre></div>
-<div class="cmd"><button>复制命令</button><pre><code>python adapters/comfyui.py --port 8199 --width 1024 --height 1024 --seed 57923339229455</code></pre></div>
-<p>公开仓库提供原生节点图和命令行脚本，Windows 本地画室通过独立服务运行。参数映射记录节点 ID、输入名和控件下标，便于前端同步更新两份图。后续 Krea、MiniMax 可复用表单和任务状态，分别实现服务调用。</p>
-<h2 id="anima-5">5. M1 Pro 性能实测</h2>
-<p>同一提示词和种子，8 步、batch 1、Euler / Simple。热态单次测试，基础图保存 PNG、其他测试为预览，计时存在少量口径差异。</p>
-<div class="table anima-table"><table><thead><tr><th>分辨率</th><th>计算精度 / Attention</th><th>CFG</th><th>耗时</th></tr></thead><tbody><tr><td>1024²</td><td>BF16 / 默认</td><td>1.5</td><td>142.0 s</td></tr><tr><td>1024²</td><td>FP16 / 默认</td><td>1.5</td><td>101.3 s</td></tr><tr><td>1024²</td><td>FP16 / PyTorch</td><td>1.5</td><td>89.6 s</td></tr><tr><td>1024²</td><td>BF16 / 默认</td><td>1</td><td>68.6 s</td></tr><tr><td>1024²</td><td>FP16 / 默认</td><td>1</td><td>57.8 s</td></tr><tr><td>1024²</td><td>FP16 / PyTorch</td><td>1</td><td><strong>49.3 s</strong></td></tr><tr><td>768²</td><td>FP16 / PyTorch</td><td>1</td><td><strong>26.1 s</strong></td></tr></tbody></table></div>
-<p>CFG 1 跳过负向条件推理。通过 ModelComputeDtype 改运行时精度至 FP16，再切 PyTorch Attention 获得额外收益；模型文件仍为 BF16。1024² 最快实测 2.88 倍提速，尚无多样本画质评估或新设备基准。优化图单独保存，不改变原页面默认行为。</p>
-<h2 id="anima-6">6. 后续改进</h2>
-<p>后续可加入设备能力探测、速度与画质预设、多模型与 LoRA 支持。以固定条件建立跨设备基准，明确 CFG 1 的负面条件限制。当前服务只监听本机；如需开放网络访问，应补充认证和访问控制。</p>
-<p>参考：<a href="https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.49.0">ComfyUI v0.49.0</a> · <a href="https://huggingface.co/circlestone-labs/Anima">Anima 模型卡</a> · <a href="https://github.com/amenorira/danbooru-tags-data-zh">中文标签数据</a></p>
+<article id="anima"><aside><b>03 / 图片工作流</b><a href="image-workflows.html">进入专题列表页 →</a></aside><section>
+<div class="moved-bar" id="flow-1">
+  <span id="flow-references"></span><span id="flow-loras"></span><span id="anima-win"></span>
+  <div>
+    <h2>图片工作流已独立为专属专题页（2 篇文章）</h2>
+    <p>包含《图片工作流：功能组件装配、架构部署与性能测试》与《如何用 Krea 2 出糖水画》封面列表，与下方「通用组件」规范严格分工、零重复。</p>
+  </div>
+  <a class="moved-btn" href="image-workflows.html">打开图片工作流专题页 →</a>
+</div>
 </section></article>
-<article id="components"><aside><b>本篇目录</b><a href="#components-1">光标候选框</a><a href="#components-2">行内分组与收藏</a><a href="#component-reference-input">多图输入与逐图说明</a><a href="#components-3">图片查看器</a><a href="#components-4">列表与对象操作</a><a href="#top">↑ 返回顶部</a></aside><section>
-<small>04 / 通用组件　·　2026.12.25</small><h1>通用组件</h1>
-<p class="desc">将输入、列表和图片查看行为用于不同项目。组件负责选区、焦点和手势，调用方提供数据、插入规则和对象操作。</p>
-<p><a href="notes/components.md">交互规范 Markdown</a> · <a href="#component-reference-input">多图输入</a> · <a href="#anima">图片工作流实例</a></p><h2 id="components-1">光标候选框</h2>
+<article id="components"><aside><b>本篇目录</b><a href="#components-1">光标候选框</a><a href="#components-2">行内分组与收藏</a><a href="#component-reference-input">输入图片（多图与说明）</a><a href="#components-3">图片查看器</a><a href="#components-4">列表与对象操作</a><a href="#top">↑ 返回顶部</a></aside><section>
+<small>04 / 通用组件　·　2026.12.26</small><h1>通用组件</h1>
+<p class="desc">将输入、多图上传、列表和图片查看等<strong>跨项目通用</strong>交互抽象为可复用组件。组件只负责选区、焦点、状态与手势，调用方提供数据与业务规则；AI 绘图专有的 LoRA 加载器、种子与重绘幅度等归档在 <a href="workflows.html#comp-domain">图片工作流</a>。</p>
+<p><a href="notes/components.md">交互规范 Markdown</a> · <a href="#component-reference-input">输入图片</a> · <a href="image-workflows.html">图片工作流专题</a></p><h2 id="components-1">光标候选框</h2>
 <figure class="demo" style="max-width:510px"><a href="assets/guides/complete.webp" target="_blank" rel="noopener" aria-label="查看原图：在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。"><img id="shot-complete" loading="lazy" width="424" height="342" src="assets/guides/complete.webp" data-video="assets/guides/complete.mp4" alt="在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。"></a><figcaption><span>在换行处输入 sky，按 Enter 确认。原有逗号和后面的 clouds 都会保留。</span></figcaption></figure>
 
 <ul><li>适用于标签、搜索、命令和提及。按输入框实际字体、行高、内容宽度及内边距测量插入点，扣除框内滚动量。优先在光标下方展开，空间不足时向上。</li><li>只替换光标前的匹配片段。保留后面的逗号、换行和未编辑文本。中间插入时按字段的分隔规则补齐间隔。输入法组合阶段不拦截回车。</li><li>验收：测手动换行、自动折行、框内滚动、页面滚动和窗口缩放。光标滚出可见区域时隐藏，返回后复位。</li></ul>
@@ -213,11 +160,11 @@ Start-Process &quot;$env:WINDIR\explorer.exe&quot; 'shell:AppsFolder\OpenAI.Code
 <figure class="demo" style="max-width:680px"><a href="assets/guides/groups.webp" target="_blank" rel="noopener" aria-label="查看原图：拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。"><img id="shot-groups" loading="lazy" width="640" height="300" src="assets/guides/groups.webp" data-video="assets/guides/groups.mp4" alt="拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。"></a><figcaption><span>拖选 watercolor, sunset，右键分组并收藏，再将鼠标移到星标上查看。</span></figcaption></figure>
 
 <ul><li>编辑器保留原生文本选区。颜色只标记范围，解除分组不删文字。复制和提交时不混入样式标记。适合文本片段、筛选条件和常用命令。</li><li>入口放在字段标题旁。右键菜单逐项列出最近使用的六项，去重并按最近使用排序，末项进入收藏子菜单。长项显示省略号，悬停显示全文。</li><li>浮层出现与消失各延迟 0.5 秒。指针进入子菜单时取消关闭计时。点击可直接打开，Esc 收起。</li></ul>
-<h2 id="component-reference-input">多图输入与逐图说明</h2>
-<p>需要给多张图片分别标注用途时，把缩略图、编号、说明框和操作按钮放在同一行。标题旁显示已选数量和当前上限。</p>
-<figure class="demo" style="max-width:540px"><a href="assets/guides/reference-input.png" target="_blank" rel="noopener"><img loading="lazy" width="1080" height="426" src="assets/guides/reference-input.png" alt="图 1 参考教材封面配色，图 2 参考窗外光线和色温。"></a><figcaption>示例上限设为两张。点图 2 旁的 ↑，夕阳和它的说明应一起移到第一行。</figcaption></figure>
+<h2 id="component-reference-input">输入图片（多图上传与逐图说明）</h2>
+<p>需要在任意项目（工单附件、设计稿评审、对话附图或图片工作流）中上传一张或多张图片并分别标注用途时，把缩略图、编号、说明框和操作按钮放在同一行，标题旁显示已选数量和当前上限。</p>
+<figure class="demo" style="max-width:540px"><a href="assets/guides/reference-input.png" target="_blank" rel="noopener"><img loading="lazy" width="1080" height="426" src="assets/guides/reference-input.png" alt="图 1 参考教材封面配色，图 2 参考窗外光线和色温。"></a><figcaption><span>示例上限设为两张。点图 2 旁的 ↑，夕阳和它的说明应一起移到第一行。</span></figcaption></figure>
 <ul><li>点「添加图片」可多选，也可把文件拖进参考区或粘贴图片。普通文本粘贴仍由编辑器处理。每张图的说明可留空。</li><li>按 ↑ 上移，按 × 从当前列表移除。文件标识随说明一起移动，显示编号从 1 重新排列。移除时保留源文件，避免影响历史记录。</li><li>上传中提示等待，达到上限时禁用添加按钮。加载失败时标出缺图，允许移除或重新添加。切换历史记录后，迟到的上传结果不能写入新列表。</li><li>验收时用两张不同的图，分别填写说明，交换位置后刷新页面。核对缩略图、说明和次序，再移除一张，确认另一张的说明没有变化。</li></ul>
-<p><a href="#flow-references">图片工作流中的参考图</a> · <a href="https://github.com/FebFrost/generation-workflows/tree/main/components/reference-input">组件源码与接口</a></p>
+<p><a href="workflows.html#comp-assembly">工作流接入示例</a> · <a href="https://github.com/FebFrost/generation-workflows/tree/main/components/reference-input">组件源码与接口</a></p>
 <h2 id="components-3">图片查看器</h2>
 <figure class="demo" style="max-width:760px"><a href="assets/guides/viewer.webp" target="_blank" rel="noopener" aria-label="查看原图：以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。"><img id="shot-viewer" loading="lazy" width="820" height="526" src="assets/guides/viewer.webp" data-video="assets/guides/viewer.mp4" alt="以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。"></a><figcaption><span>以灯塔为中心滚轮放大，拖动查看落日，恢复 100% 后切换到下一张。</span></figcaption></figure>
 
@@ -274,7 +221,7 @@ with (app / &quot;worker.log&quot;).open(&quot;ab&quot;) as log:
 </section></article>
 </main>
 <script>
-const links=[...document.querySelectorAll('nav a')];
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
 const sections=links.map(a=>document.getElementById(a.hash.slice(1)));
 function highlight(){
   const threshold=document.querySelector('header').getBoundingClientRect().height+40;

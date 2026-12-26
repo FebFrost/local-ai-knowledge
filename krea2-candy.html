@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>如何用 Krea 2 出糖水画：LoRA 细粒度对比与 2.3K 实录 · 本地 AI 实践笔记</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{background:#fbfaf6f7;position:sticky;top:0;z-index:10;border-bottom:1px solid #dadfd9;backdrop-filter:blur(8px)}
+nav,article{max-width:1160px;padding:0 5%;margin:auto}nav{display:flex;align-items:center;height:74px;gap:24px}nav b{margin-right:auto;letter-spacing:.06em}nav b a{color:inherit;text-decoration:none}nav b:before{content:">_";background:#163f40;color:#b9efcc;padding:5px 7px;margin-right:12px;border-radius:6px;font:700 16px monospace}
+a{color:#00685d;text-underline-offset:4px}nav a,aside a{text-decoration:none;color:#425558}nav a{font-weight:600;padding:5px 1px;border-bottom:2px solid transparent}a:hover,nav a.on{color:#007968;border-color:#007968}
+article{display:grid;grid-template-columns:20% minmax(0,1fr);gap:6%;padding-block:46px 96px}
+aside{position:sticky;top:110px;align-self:start;font-size:14px}aside b,small{color:#007465;letter-spacing:.08em;font-weight:700}aside a{display:block;margin:8px 0;line-height:1.55;padding-left:8px;border-left:2px solid transparent}aside a:hover{border-left-color:#007968;color:#007968}aside a.sep{border-top:1px solid #d2ddd6;border-left:0;padding:14px 0 0;margin-top:18px}
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13.5px;color:#556d6d;margin-bottom:10px}.crumb a{text-decoration:none;font-weight:600}.crumb span.cat{background:#dfeee7;color:#0d5b50;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+h1{font-size:clamp(28px,3.2vw,41px);line-height:1.3;margin:10px 0 12px}h2{font-size:23px;line-height:1.45;margin:46px 0 14px;padding-top:26px;border-top:1px solid #d2ddd6}h3{font-size:18px;color:#163f40;margin:26px 0 10px}
+.meta-bar{display:flex;flex-wrap:wrap;gap:8px 18px;font:13.5px/1.6 Consolas,"Microsoft YaHei",monospace;color:#4f686a;margin:0 0 14px}
+.tag-row{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}.tag-pill{font-size:12.5px;color:#14584e;background:#e6f1ec;padding:2px 10px;border-radius:99px;font-weight:600}
+.desc{font-size:17.5px;color:#475d60;margin:10px 0 16px}.env{font:13.5px/1.6 Consolas,monospace;color:#426061;display:block;margin-bottom:16px}
+code{font:.9em/1.65 Consolas,monospace;background:#e6efea;color:#12564d;padding:2px 5px;border-radius:4px}
+table{border-collapse:collapse;font-size:14.5px;width:100%}td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d2ddd6}th{background:#e6efea;color:#163f40}
+.tbl-wrap{overflow-x:auto;margin:16px 0 22px}
+
+/* Hero & Metrics */
+.hero-fig{margin:18px 0 22px}.hero-fig img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 12px 34px rgba(18,45,44,.14)}.hero-fig figcaption{margin-top:10px;font-size:14px;color:#475d60}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 26px}
+.metric{background:#f1f6f3;border:1px solid #cfe0d7;border-radius:10px;padding:12px 14px}
+.metric b{display:block;font-size:18px;color:#163f40;line-height:1.3}.metric span{display:block;font-size:12.5px;color:#4d6568;margin-top:4px}
+
+/* Callout & Step Badge */
+.step-tag{display:inline-block;background:#163f40;color:#b9efcc;font:700 12px/1 Consolas,monospace;padding:5px 9px;border-radius:6px;letter-spacing:.05em;margin-right:8px;vertical-align:2px}
+.callout{background:#f0f6f3;border-left:4px solid #007465;border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;color:#213a3f}
+.callout.warn{background:#fef8ec;border-left-color:#c97a16;color:#4a3312}
+.callout strong{color:#143f40}.callout.warn strong{color:#8a4f06}
+
+/* Interactive Aligned Lab (inspired by 晴日来信.html) */
+.aligned-box{background:#f4f7f5;border:1px solid #cddbd3;border-radius:14px;padding:16px 18px 18px;margin:22px 0 28px}
+.aligned-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.aligned-title strong{display:block;font-size:17px;color:#143638}.aligned-title span{font:12.5px/1.5 Consolas,"Microsoft YaHei",monospace;color:#526d6d}
+.aligned-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pair-pills,.mode-pills{display:inline-flex;flex-wrap:wrap;gap:6px}
+.aligned-controls button{border:1px solid #adc5bc;background:#fbfaf6;color:#264648;border-radius:99px;padding:5px 12px;font:600 12.5px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;cursor:pointer;transition:all .15s}
+.aligned-controls button:hover{border-color:#007968;color:#00685d}
+.aligned-controls button.on{background:#163f40;color:#fff;border-color:#163f40}
+.aligned-note{margin:10px 0 0;font-size:13.5px;color:#455d60;line-height:1.65}
+.aligned-stage.portrait{max-width:560px;margin:0 auto}
+
+/* Interactive Before/After Slider (pixel-aligned only!) */
+.compare-card{margin:20px 0 26px}
+.compare{position:relative;overflow:hidden;border-radius:12px;background:#101c1f;box-shadow:0 8px 26px rgba(15,38,38,.14);user-select:none;touch-action:pan-y;cursor:ew-resize}
+.compare img{display:block;width:100%;height:auto;pointer-events:none}
+.compare-after{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.compare-handle{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 12px rgba(0,0,0,.45);pointer-events:none;transform:translateX(-1px)}
+.compare-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#163f40ee;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:700 14px/1 sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.compare-label{position:absolute;top:12px;z-index:2;background:#0e252be0;color:#fff;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.22);pointer-events:none}
+.compare-label.left{left:12px}.compare-label.right{right:12px;background:#00685de8}
+.compare input[type="range"]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:3}
+.compare-card figcaption{margin-top:10px;font-size:14px;color:#475d60;line-height:1.65}
+.compare-narrow{max-width:560px}
+
+/* Side-by-Side Flat Comparison Cards (for cross-composition comparisons) */
+.sbs-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 24px}
+.sbs-card{margin:0;background:#fff;border:1px solid #d2ddd6;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.sbs-card.before{border-top:3px solid #94a3a8}
+.sbs-card.after{border-top:3px solid #007465}
+.sbs-media{position:relative;background:#101c1f}
+.sbs-media a{display:block;cursor:zoom-in}
+.sbs-media img{display:block;width:100%;height:auto}
+.sbs-pill{position:absolute;top:10px;left:10px;background:#0f242be6;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.2)}
+.sbs-card.after .sbs-pill{background:#00685ded}
+.sbs-card figcaption{padding:11px 14px;font-size:13.5px;color:#3d5457;line-height:1.6}
+.sbs-card figcaption strong{color:#143638}
+
+/* 4-up Flat Showcase */
+.quad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 24px}
+.quad-grid figure{margin:0;background:#fff;border:1px solid #d5dfd9;border-radius:10px;overflow:hidden}
+.quad-grid a{display:block;cursor:zoom-in}
+.quad-grid img{display:block;width:100%;height:auto}
+.quad-grid figcaption{padding:8px 10px;font-size:12.5px;color:#475d60;line-height:1.5}
+.quad-grid figcaption strong{display:block;color:#143638;margin-bottom:2px}
+
+/* Prompt Diff / Highlight Blocks */
+.pdiff{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 24px}
+.pdiff-col{border:1px solid #d2ddd6;border-radius:10px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.pdiff-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;font-size:13px;font-weight:700;border-bottom:1px solid #d2ddd6}
+.pdiff-col.bad .pdiff-head{background:#fdf2f2;color:#8c2626;border-bottom-color:#f0cfcf}
+.pdiff-col.good .pdiff-head{background:#eaf5f0;color:#0e584e;border-bottom-color:#c6e2d7}
+.pdiff-body{padding:13px 15px;font:13.5px/1.75 Consolas,"Microsoft YaHei",monospace;color:#24383d;white-space:pre-wrap;word-break:break-word;flex:1}
+.hl-bad{background:#fde2e2;color:#991b1b;padding:1px 4px;border-radius:4px;text-decoration:line-through;text-decoration-color:#dc262688}
+.hl-good{background:#d7f3e7;color:#0c5449;padding:1px 4px;border-radius:4px;font-weight:600}
+.hl-light{background:#fef0c7;color:#854d0e;padding:1px 4px;border-radius:4px;font-weight:600}
+.hl-media{background:#e0f2fe;color:#075985;padding:1px 4px;border-radius:4px;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#4d6568;margin:8px 0 14px}
+
+/* Copyable code block */
+.cmd{background:#152f35;color:#e0f5ef;border-radius:10px;overflow:hidden;margin:18px 0}
+.cmd-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #355055;font:13px monospace;color:#9dd6c7}
+.cmd-bar button{background:#21474f;color:#dff7ef;border:1px solid #48737b;border-radius:6px;padding:4px 11px;cursor:pointer;font:600 12.5px "Segoe UI",sans-serif}
+.cmd-bar button:hover{background:#2d5e68;color:#fff}
+.cmd pre{margin:0;padding:14px 16px;white-space:pre-wrap;word-break:break-word;font:13.5px/1.7 Consolas,"Microsoft YaHei",monospace}
+
+/* Mini Gallery */
+.mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+.mini-grid figure{margin:0;background:#fff;border:1px solid #d5dfd9;border-radius:10px;overflow:hidden}
+.mini-grid a{display:block;cursor:zoom-in}
+.mini-grid img{display:block;width:100%;height:auto}
+.mini-grid figcaption{padding:9px 12px;font-size:13px;color:#475d60;line-height:1.5}
+
+.demo{margin:20px 0 24px}.demo>a{display:block;cursor:zoom-in}.demo img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #14373418}
+.demo figcaption{margin-top:9px;color:#475d60;font-size:14px}
+
+@media(max-width:900px){.quad-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){.metrics{grid-template-columns:repeat(2,1fr)}.pdiff,.sbs-grid,.mini-grid{grid-template-columns:1fr}}
+@media(max-width:760px){aside{display:none}article{display:block;padding-block:30px}nav{gap:12px;font-size:14px;height:auto;min-height:66px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%}.desc{font-size:16px}}
+</style></head>
+<body id="top"><header><nav><b><a href="index.html">本地 AI 实践笔记</a></b><a href="index.html#gemini">Gemini</a><a href="index.html#codex">Codex</a><a href="image-workflows.html" class="on" aria-current="page">图片工作流</a><a href="index.html#components">通用组件</a><a href="index.html#python">Python 实践</a></nav></header>
+<main><article>
+<aside>
+  <b>实验路线</b>
+  <a href="#setup">0. 配置、模型与耗时</a>
+  <a href="#refs">参考依据（B 站作业）</a>
+  <a href="#lora-lab">★ 同种子 LoRA 细粒度对比</a>
+  <a href="#exp1">1. 为什么直出发灰？</a>
+  <a href="#exp2">2. 串成“蓝色双马尾”？</a>
+  <a href="#exp3">3. 五项微观细节精修</a>
+  <a href="#exp4">4. 像素锁位局部修补</a>
+  <a href="#exp5">5. 空心白菱形眼与 2.3K</a>
+  <a href="#final-recipe">最终黄金提示词</a>
+  <a class="sep" href="image-workflows.html">← 返回图片工作流列表</a>
+  <a href="workflows.html">→ 同栏文章：图片工作流</a>
+  <a href="workflows.html#comp-lora-loader">→ LoRA 加载器规范</a>
+  <a href="notes/krea2-candy-lora.md">→ Markdown 笔记</a>
+</aside>
+<section>
+<div class="crumb"><a href="image-workflows.html">图片工作流</a> <span>/</span> <span class="cat">模型调参与实战</span></div>
+<h1>如何用 Krea 2 出糖水画：同种子 LoRA 对比与 2.3K 实战实录</h1>
+<div class="meta-bar"><span>约 5,020 字</span><span>创建 2026.12.26 · 更新 2026.12.26</span><span>5 组像素对齐滑块 · 4 组整体平铺对照</span></div>
+<div class="tag-row"><span class="tag-pill">#Krea2</span><span class="tag-pill">#糖水画</span><span class="tag-pill">#LoRA调参</span><span class="tag-pill">#同种子对照</span><span class="tag-pill">#像素锁位重绘</span></div>
+<p class="desc">同一张 16 GB 显卡、同一个 Krea 2 Turbo 底模，为什么有人直出灰蒙蒙，有人能做出彩绘玻璃、叶间漏光与圣诞暖金的宝石质感壁纸？这篇先用「同种子单变量 LoRA 细粒度滑动对比」看清每一款 LoRA 的真实作用，再按 5 个真实实验阶段把霜叶圣诞海报打磨到 2.3K 原生空心白菱形眼。</p>
+<strong class="env">Windows x64 · RTX 4070 Ti SUPER 16 GB · ComfyUI · Krea 2 Turbo INT8 ConvRot · Qwen3-VL 4B BF16 · Qwen Image VAE</strong>
+
+<figure class="hero-fig">
+  <a href="assets/guides/krea2-candy/hero-f12-2304.jpg" target="_blank" rel="noopener"><img width="1440" height="810" src="assets/guides/krea2-candy/hero-f12-2304.jpg" alt="最终成品：Krea 2 原生 2304x1296 单步直出的霜叶室内圣诞糖水壁纸"></a>
+  <figcaption><strong>最终达成效果</strong>：Krea 2 Turbo + 4-LoRA 糖水/海报串，<code>er_sde</code> 12 步、原生 <code>2304×1296</code> 单步直出（89.5 秒，零后期修图）。一次拿下空心白色菱形红瞳 <code>◇</code>、低垂微圆飞机狐耳、对称双耳罩耳机、毛衣 <code>KEE</code> 织标、满桌平安果与姜饼人，以及右上角烫金 <code>Merry Christmas</code>。</figcaption>
+</figure>
+
+<div class="metrics">
+  <div class="metric"><b>38 ~ 50 s</b><span>1080p (1920×1088) 4-LoRA 单张</span></div>
+  <div class="metric"><b>89.5 s</b><span>2.3K (2304×1296) 单步原生直出</span></div>
+  <div class="metric"><b>77.7 s</b><span>2K (2560×1440) 二次精绘</span></div>
+  <div class="metric"><b>16 GB 显存</b><span>Tiled VAE 分块解码零溢出</span></div>
+</div>
+
+<h2 id="setup">0. 测试环境、模型组合与性能基线</h2>
+<p>开始调参前，先把硬件、模型、LoRA 配方与不同分辨率下的真实耗时固定下来。下表耗时均取自本机 ComfyUI <code>execution_start → execution_success</code>（不含排队，RTX 4070 Ti SUPER 16 GB 实测）：</p>
+
+<div class="tbl-wrap"><table>
+  <thead><tr><th>实验阶段</th><th>分辨率</th><th>采样器 / 步数 / CFG</th><th>LoRA 数量</th><th>实测耗时</th><th>关键观察</th></tr></thead>
+  <tbody>
+    <tr><td>基线直出（素净词）</td><td><code>1536×864</code></td><td><code>euler</code> / 8 / 1.0</td><td>0</td><td><code>15.4 ~ 25.9 s</code></td><td>25.9 s 含首次加载；光影克制但不够“糖水”</td></tr>
+    <tr><td>同种子 LoRA 对照（晴日来信）</td><td><code>1344×768</code> / <code>896×1280</code></td><td><code>euler</code> / 8 / 1.0</td><td>3 → 6</td><td><code>~16 ~ 22 s</code></td><td>固定提示词与种子，精准隔离单款 LoRA 效果</td></tr>
+    <tr><td>糖水 4-LoRA 1080p</td><td><code>1920×1088</code></td><td><code>er_sde</code> / 12 / 1.0</td><td>4 ~ 5</td><td><code>38.0 ~ 50.0 s</code></td><td><strong>性价比最高主力档</strong>；质感与通透度质变</td></tr>
+    <tr><td>2× 局部锁位重绘</td><td><code>1024×1024</code> 裁切</td><td><code>er_sde</code> / 12 / 1.0</td><td>3（关 TextFusion）</td><td><code>31.9 ~ 34.1 s</code></td><td><code>SetLatentNoiseMask</code> 0 偏移修杯子与眼睛</td></tr>
+    <tr><td>2K 二次精绘</td><td><code>2560×1440</code></td><td><code>euler</code> / 8 / denoise <code>0.28</code></td><td>4</td><td><code>77.7 ~ 78.7 s</code></td><td>启用 <code>VAEDecodeTiled</code>，发丝与针脚锐度翻倍</td></tr>
+    <tr><td>2.3K 原生单步直出</td><td><code>2304×1296</code></td><td><code>er_sde</code> / 12 / 1.0</td><td>4</td><td><code>89.5 s</code></td><td>启用 <code>VAEDecodeTiled</code>，单步直出空心白菱形眼 <code>◇</code></td></tr>
+  </tbody>
+</table></div>
+
+<h3>核心 LoRA 糖水/海报配方（Model 与 CLIP 分离权重）</h3>
+<p>核心权重放在 <code>E:\Krea2Local\models\loras\</code>，由画室的 <a href="workflows.html#comp-lora-loader">LoRA 加载器</a> 管理。其中前 4 项作为画室默认糖水/海报组，其余 3 项为同种子对照中验证的进阶扩展项：</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>LoRA 名称</th><th>Model 权重</th><th>CLIP 权重</th><th>职责与调权要点</th></tr></thead>
+  <tbody>
+    <tr><td><code>krea2-masterpieces-v51</code></td><td><code>0.70 ~ 0.75</code></td><td><code>1.00</code></td><td>默认勾选 · 拔高商业插画完成度与构图密度；保留 CLIP 帮助理解美学词汇</td></tr>
+    <tr><td><code>houtei9_style_8000</code></td><td><code>0.70</code></td><td><code>0.00</code></td><td>默认勾选 · 细腻日系二次元五官与柔顺上色；<strong>CLIP 置 0</strong> 避免抢提示词语义</td></tr>
+    <tr><td><code>Krea2Rella_c1-st8000</code></td><td><code>0.30 ~ 0.35</code></td><td><code>0.00</code></td><td>默认勾选 · Rella 系水晶折射与琉璃糖水光影；<strong>勿超 0.45</strong> 防串双马尾</td></tr>
+    <tr><td><code>Capitan01R TextFusion v2</code></td><td><code>1.00</code></td><td><code>1.00</code></td><td>默认勾选 · 精准渲染 <code>Merry Christmas</code> / <code>KEE</code> 排版；需纯英文提示词防汉字污染</td></tr>
+    <tr><td><code>Kani2reR · Anime in real v2.0</code></td><td><code>0.60</code></td><td><code>0.00</code></td><td>五项进阶 · 拉强光影对比度、丝绸/水波折光与暗部厚度，但会略压暗人物面光</td></tr>
+    <tr><td><code>AURORAL Nostalgia · 极光旧梦 v1.3</code></td><td><code>1.00</code></td><td><code>0.00</code></td><td>光影进阶 · 强化叶间漏光、逆光发丝发光边缘与通透空气丁达尔感</td></tr>
+    <tr><td><code>Niji Sweet Spot · Krea2 v3</code></td><td><code>0.80</code></td><td><code>0.00</code></td><td>氛围进阶 · 加强浅景深花瓣虚实过渡、暖蜜色高光色散与柔润肤色红晕</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="refs">参考依据（B 站作业与对照来源）</h2>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>参考来源</th><th>核心借鉴点</th><th>落地到本实验的动作</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://www.bilibili.com/video/BV1RZyYzmEGN/" target="_blank" rel="noopener">BV1RZyYzmEGN</a><br>Astra的星星 · Krea2 提示词分享</td><td>置顶五项 LoRA 配方与 <code>CLIP=0</code> 隔离法则；液态丝绸发丝；海报遮挡排版</td><td>先做「三项 → 四项 → 五项」同种子控制变量验证，再沉淀为画室默认 4-LoRA 糖水/海报组</td></tr>
+    <tr><td><a href="https://www.bilibili.com/video/BV1RgUdzXETe/" target="_blank" rel="noopener">BV1RgUdzXETe</a> / <a href="https://www.bilibili.com/video/BV1pWSgz3Egs/" target="_blank" rel="noopener">BV1pWSgz3Egs</a><br>贝果Official · Krea 2 Lumen 流明</td><td><strong>三段式光路写法</strong>：明确「① 光从哪来 → ② 穿过什么透光介质 → ③ 落在什么表面」</td><td>把笼统光影词改写为完整物理光路，同时用于 Krea 2 与 MOSS 对照</td></tr>
+    <tr><td><a href="https://www.bilibili.com/video/BV1k4sY6cEdv/" target="_blank" rel="noopener">BV1k4sY6cEdv</a> / <a href="https://www.bilibili.com/video/BV1unC1zBEtd/" target="_blank" rel="noopener">BV1unC1zBEtd</a><br>辞雪沐春 · 《白垩光》</td><td><code>er_sde 12 步</code> + <code>2304×1304</code> 原生大分辨率直出与 <code>euler</code> 轻重绘升频</td><td>把主力档从 8 步 <code>euler</code> 升级为 12 步 <code>er_sde</code>，并接入 2K/2.3K 分块解码</td></tr>
+    <tr><td><a href="https://www.bilibili.com/video/BV1ujUkzGEaG/" target="_blank" rel="noopener">BV1ujUkzGEaG</a><br>汐光与星汐 · 12步直出1080p</td><td>素净词 vs 彩绘玻璃/水晶/薄纱折射介质对比；<strong>Turbo CFG 1.0 禁写 <code>no xxx</code></strong></td><td>删掉 <code>no text, no watermark</code>，全图替换为高折射介质描述</td></tr>
+    <tr><td><a href="https://www.bilibili.com/video/BV1jTs56wEEt/" target="_blank" rel="noopener">BV1jTs56wEEt</a> · <a href="https://www.bilibili.com/video/BV1Qx1EzTEKp/" target="_blank" rel="noopener">BV1Qx1EzTEKp</a><br>灵冻不冻 / Miku 的夏日</td><td>固定骨架槽位替换法；夏日车窗、稻田与海面透光构图</td><td>沉淀为《晴日来信》同种子对照场景与四段式圣诞海报骨架</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ================= ALIGNED LORA LAB (参考晴日来信.html) ================= -->
+<h2 id="lora-lab"><span class="step-tag">单变量实测</span>同种子 LoRA 细粒度滑动对比（参考《晴日来信》）</h2>
+<p><strong>为什么要先做同种子对比？</strong>如果左右两张图本身动作、景别和道具都不同，拉动滑动对比条其实看不出单个 LoRA 的边际效果。下面三组直接沿用<strong>完全相同的提示词、种子、尺寸与 8 步 Euler / Simple 参数</strong>，每次只增减 1～2 款 LoRA——拉动中间滑块，或者点击右上角切换「并排平铺」，就能在像素边界上把每一款 LoRA 的光影变化看个通透：</p>
+
+<!-- Aligned Scene A: 01 风从海上来 -->
+<div class="aligned-box" data-aligned="s01">
+  <div class="aligned-top">
+    <div class="aligned-title">
+      <strong>对照 A ·《01 风从海上来》— 隔离 TextFusion 与 Kani2reR 的真实影响</strong>
+      <span>1344 × 768 · SEED 618912 · 8 步 Euler / Simple · CFG 1.0</span>
+    </div>
+    <div class="aligned-controls">
+      <div class="pair-pills" role="group" aria-label="选择对比版本">
+        <button type="button" class="on" data-pair="02">首轮三项 ↔ 五项复测</button>
+        <button type="button" data-pair="01">三项 ↔ 四项 (+TextFusion)</button>
+        <button type="button" data-pair="12">四项 ↔ 五项 (+Kani2reR)</button>
+      </div>
+      <div class="mode-pills" role="group" aria-label="切换显示模式">
+        <button type="button" class="on" data-mode="slide">滑动对比</button>
+        <button type="button" data-mode="side">并排</button>
+      </div>
+    </div>
+  </div>
+  <div class="aligned-stage"></div>
+  <p class="aligned-note"><strong>观察重点</strong>：围巾位置、栏杆和海平线几乎严丝合缝。切到「三项 ↔ 四项」可见 <code>TextFusion</code> 几乎不破坏原有清爽画风；再切到「四项 ↔ 五项」拉滑块，会立刻看到 <code>Kani2reR</code> 把大块亮白围巾变成了多层彩虹折光，发尾暗部变重、右侧新增船体立柱阴影。</p>
+</div>
+
+<!-- Aligned Scene B: 03 远行的车窗 -->
+<div class="aligned-box" data-aligned="s03">
+  <div class="aligned-top">
+    <div class="aligned-title">
+      <strong>对照 B ·《03 远行的车窗》— 逆光勾边与《极光旧梦》空气感叠加</strong>
+      <span>1344 × 768 · SEED 619738 · 8 步 Euler / Simple · CFG 1.0</span>
+    </div>
+    <div class="aligned-controls">
+      <div class="pair-pills" role="group" aria-label="选择对比版本">
+        <button type="button" class="on" data-pair="02">首轮三项 ↔ 五项复测</button>
+        <button type="button" data-pair="23">五项复测 ↔ 极光旧梦 (+v1.3)</button>
+        <button type="button" data-pair="03">首轮三项 ↔ 极光旧梦</button>
+      </div>
+      <div class="mode-pills" role="group" aria-label="切换显示模式">
+        <button type="button" class="on" data-mode="slide">滑动对比</button>
+        <button type="button" data-mode="side">并排</button>
+      </div>
+    </div>
+  </div>
+  <div class="aligned-stage"></div>
+  <p class="aligned-note"><strong>观察重点</strong>：沿着车窗框和左侧河湾来回拖滑块——五项版压深了车厢内部冷影，把阳光精准聚焦到鼻梁、刘海边缘和镂空蕾丝袖口；叠加 <code>极光旧梦 v1.3</code> 后，窗外斜射光晕与悬浮镜头光斑明显增强，电影空气感骤升。</p>
+</div>
+
+<!-- Aligned Scene C: 04 花荫读信 -->
+<div class="aligned-box" data-aligned="s04">
+  <div class="aligned-top">
+    <div class="aligned-title">
+      <strong>对照 C ·《04 花荫读信》— 极光旧梦 vs Niji Sweet Spot 风格分岔</strong>
+      <span>896 × 1280 · SEED 620151 · 8 步 Euler / Simple · CFG 1.0</span>
+    </div>
+    <div class="aligned-controls">
+      <div class="pair-pills" role="group" aria-label="选择对比版本">
+        <button type="button" class="on" data-pair="34">极光旧梦 ↔ Niji Sweet Spot</button>
+        <button type="button" data-pair="02">首轮三项 ↔ 五项复测</button>
+        <button type="button" data-pair="23">五项 ↔ 极光旧梦</button>
+        <button type="button" data-pair="24">五项 ↔ Niji Sweet Spot</button>
+      </div>
+      <div class="mode-pills" role="group" aria-label="切换显示模式">
+        <button type="button" class="on" data-mode="slide">滑动对比</button>
+        <button type="button" data-mode="side">并排</button>
+      </div>
+    </div>
+  </div>
+  <div class="aligned-stage portrait"></div>
+  <p class="aligned-note"><strong>观察重点</strong>：同一封火漆信、同一双手和花枝。首轮三项脸部通透、微笑最好辨认；五项版蕾丝和叶影更锐利，但脸部略落入阴影；末尾叠加 <code>极光旧梦</code> 偏冷清斑驳光斑，而 <code>Niji Sweet Spot</code> 则把光斑揉成暖蜜色柔焦散射，皮肤红晕与花瓣通透感更讨喜。</p>
+</div>
+
+<h3>同种子四连平铺：《07 霜叶与晚风》的风格演变</h3>
+<p>当叠加高权重风格 LoRA（如极光旧梦 / Niji Sweet Spot）导致镜头机位或转身角度发生变化时，<strong>直接平铺横看</strong>比强行套滑块直观得多——这也正是后面霜叶圣诞海报定调前做的风格摸底：</p>
+<div class="quad-grid">
+  <figure><a href="assets/guides/krea2-candy/aligned/s07-v0-three.jpg" target="_blank" rel="noopener"><img loading="lazy" width="640" height="914" src="assets/guides/krea2-candy/aligned/s07-v0-three.jpg" alt="07 霜叶与晚风 首轮三项"></a><figcaption><strong>① 首轮三项</strong>脸部最明亮干净，围巾醒目，但海面反光与暗部厚度偏轻。</figcaption></figure>
+  <figure><a href="assets/guides/krea2-candy/aligned/s07-v2-five.jpg" target="_blank" rel="noopener"><img loading="lazy" width="640" height="914" src="assets/guides/krea2-candy/aligned/s07-v2-five.jpg" alt="07 霜叶与晚风 五项复测"></a><figcaption><strong>② 五项复测 (+Kani2reR)</strong>冷暖反差拉大，石阶受光与外套织物层次更扎实。</figcaption></figure>
+  <figure><a href="assets/guides/krea2-candy/aligned/s07-v3-aurora.jpg" target="_blank" rel="noopener"><img loading="lazy" width="640" height="914" src="assets/guides/krea2-candy/aligned/s07-v3-aurora.jpg" alt="07 霜叶与晚风 极光旧梦"></a><figcaption><strong>③ 五项 + 极光旧梦</strong>发丝逆光银边炸裂、光影最具电影感，但构图偏侧且暗部更重。</figcaption></figure>
+  <figure><a href="assets/guides/krea2-candy/aligned/s07-v4-niji.jpg" target="_blank" rel="noopener"><img loading="lazy" width="640" height="914" src="assets/guides/krea2-candy/aligned/s07-v4-niji.jpg" alt="07 霜叶与晚风 Niji Sweet Spot"></a><figcaption><strong>④ 五项 + Niji Sweet Spot</strong>前景蓝绣球虚化最柔美，日落海面波光细碎，整体最均衡。</figcaption></figure>
+</div>
+
+<!-- ================= EXP 1 (Side-by-Side Flat!) ================= -->
+<h2 id="exp1"><span class="step-tag">实验一</span>为什么纯底模出图发灰？LoRA 串 + 三段光路 + 透光介质破局</h2>
+<p><strong>本阶段核心问题</strong>：掌握了 LoRA 边际效应后，我们回到实际出图流程。第一轮直接用 Krea 2 裸底模、8 步 <code>euler</code>、写“复古暗木书房、克制灰调、<code>no text, no watermark</code>”，成图虽然构图准确，但整体偏暗偏素，没有糖水通透感。</p>
+<p><strong>解决动作</strong>：① 挂上 4-LoRA 糖水串并切 <code>er_sde 12 步 1920×1088</code>；② 把素净暗调词换成<strong>彩绘玻璃、珍珠白欧根纱、悬浮水晶棱镜、镜面浅水</strong>等高折射介质；③ 彻底删掉正文里的 <code>no xxx</code> 否定词。由于场景与构图整体重构，这里直接<strong>并排平铺</strong>看全局观感跃迁：</p>
+
+<div class="sbs-grid">
+  <figure class="sbs-card before">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s1-before-plain.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s1-before-plain.jpg" alt="Before：裸底模素净书房直出"></a><span class="sbs-pill">Before · 裸底模 8步素净词 (25.9s)</span></div>
+    <figcaption><strong>问题诊断</strong>：全图缺乏高透光折射介质，加上 <code>muted desaturated palette</code> 压低了动态范围，画面偏灰偏平，更像普通平涂立绘。</figcaption>
+  </figure>
+  <figure class="sbs-card after">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s1-after-candy.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s1-after-candy.jpg" alt="After：4-LoRA串加透光折射介质糖水直出"></a><span class="sbs-pill">After · 4-LoRA + 透光介质 12步 (49.8s)</span></div>
+    <figcaption><strong>破局效果</strong>：强逆光穿过玫瑰彩绘玻璃、悬浮水晶棱镜与半透明蕾丝薄纱，在浅水上炸出彩虹焦散与丁达尔光柱，质感跃升为糖水壁纸。</figcaption>
+  </figure>
+</div>
+
+<div class="legend">
+  <span><span class="hl-bad">红删线</span> 踩坑/发灰词</span>
+  <span><span class="hl-light">暖黄高亮</span> ①光源与③落点</span>
+  <span><span class="hl-media">冰蓝高亮</span> ②透光/折射介质</span>
+  <span><span class="hl-good">翠绿高亮</span> 质感与防坑词</span>
+</div>
+<div class="pdiff">
+  <div class="pdiff-col bad">
+    <div class="pdiff-head"><span>旧写法 · 素净词 + CFG 1 否定词踩坑</span><span>偏灰、偶发乱码</span></div>
+    <div class="pdiff-body">...cluttered <span class="hl-bad">dark wooden desk</span> inside a vintage train carriage... <span class="hl-bad">muted desaturated palette</span>, scratched wood... <span class="hl-bad">Full bleed, no text, no watermark.</span></div>
+  </div>
+  <div class="pdiff-col good">
+    <div class="pdiff-head"><span>新写法 · Lumen 三段光路 + 高折射介质（零否定词）</span><span>糖水通透</span></div>
+    <div class="pdiff-body"><span class="hl-light">Blinding warm golden-white sunlight bursts from directly behind the massive rose window</span>, passing through <span class="hl-media">colored stained glass panes, hovering crystal prisms, and sheer translucent lace gauze</span>, and casting <span class="hl-light">dazzling rainbow chromatic caustics, volumetric Tyndall god rays, and sparkling mirror-water ripples</span> across her face and hair. <span class="hl-good">Jewel-toned anime brilliance, soft light-wrapped edges.</span></div>
+  </div>
+</div>
+
+<p>同一套「三段光路 + 透光介质 + 零否定词」公式，直接横向迁移到海报、深海观测站、黄金海滨甚至<strong>无 LoRA 的 MOSS 纯中文</strong>都能稳定出糖水片：</p>
+<div class="mini-grid">
+  <figure><a href="assets/guides/krea2-candy/gallery-c03-poster.jpg" target="_blank" rel="noopener"><img loading="lazy" width="960" height="540" src="assets/guides/krea2-candy/gallery-c03-poster.jpg" alt="暖琥珀与松石青撞色海报"></a><figcaption>Krea 2 4-LoRA · 抄 <code>BV1RZyYzmEGN</code> #1：暖琥珀主光 + 松石青逆光 + <code>AMIYA 01</code> 遮挡排版（47.6s）</figcaption></figure>
+  <figure><a href="assets/guides/krea2-candy/gallery-c04-tidal.jpg" target="_blank" rel="noopener"><img loading="lazy" width="960" height="540" src="assets/guides/krea2-candy/gallery-c04-tidal.jpg" alt="深海星琉璃观测站"></a><figcaption>Krea 2 4-LoRA · 抄 <code>BV1RZyYzmEGN</code> #5：深海琉璃观测站 + 悬浮星光球 + 银鱼群（49.3s）</figcaption></figure>
+  <figure><a href="assets/guides/krea2-candy/gallery-c05-sunset.jpg" target="_blank" rel="noopener"><img loading="lazy" width="960" height="540" src="assets/guides/krea2-candy/gallery-c05-sunset.jpg" alt="黄金海滨薄纱逆光"></a><figcaption>Krea 2 4-LoRA · 抄 Lumen 流明：黄金海滨落日穿透白纱与碎金波光（50.0s）</figcaption></figure>
+  <figure><a href="assets/guides/krea2-candy/gallery-c07-moss.jpg" target="_blank" rel="noopener"><img loading="lazy" width="960" height="540" src="assets/guides/krea2-candy/gallery-c07-moss.jpg" alt="MOSS纯中文糖水对照"></a><figcaption>MOSS Image 纯中文（零 LoRA）：同样套用三段光路 + 珍珠欧根纱，23.3s 直出日落糖水</figcaption></figure>
+</div>
+
+<!-- ================= EXP 2 (Side-by-Side Flat!) ================= -->
+<h2 id="exp2"><span class="step-tag">实验二</span>换角色怎么变成“蓝色双马尾”？Rella 降权 + 落地画室 LoRA 加载器</h2>
+<p><strong>本阶段核心问题</strong>：细看实验一的 <code>C01</code> 阿米娅，虽然没有喂初音参考图，但她的头发却飘成了带青蓝色发梢的“双马尾”。排查原因有两条：① <code>Krea2Rella</code> 在 <code>0.48</code> 权重下带有极强的 Miku 长发先验；② 提示词里直接沿用了 <code>dissolving into glowing translucent aqua strands</code>。</p>
+<p><strong>解决动作</strong>：切换为无角色 LoRA 的《明日方舟》<strong>霜叶（Frostleaf）</strong>室内圣诞节场景：① 将 <code>Krea2Rella</code> 从 <code>0.48</code> 下调至 <code>0.35</code>；② 删掉青蓝发丝词，写死<strong>垂坠银白直长发</strong>；③ 在 Krea 2 画室里落地可勾选、可调权重的 <a href="workflows.html#comp-lora-loader">LoRA 加载器</a>。</p>
+
+<div class="sbs-grid">
+  <figure class="sbs-card before">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s2-before-twintail.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s2-before-twintail.jpg" alt="Before：Rella 0.48 加青蓝发梢词偏出双马尾"></a><span class="sbs-pill">Before · Rella 0.48 + 青蓝发梢词</span></div>
+    <figcaption><strong>串味表现</strong>：长发不自然地向左右两侧分叉飘散，且发梢泛青蓝色，把原本棕发中长发的角色拉偏成初音剪影。</figcaption>
+  </figure>
+  <figure class="sbs-card after">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s2-after-frostleaf.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s2-after-frostleaf.jpg" alt="After：Rella 0.35 改直发词后的霜叶室内圣诞海报"></a><span class="sbs-pill">After · Rella 0.35 + 霜叶圣诞 (45.8s)</span></div>
+    <figcaption><strong>去先验效果</strong>：零角色 LoRA、零参考图，稳定还原银白直发、毛绒拖鞋、露肩雪花毛衣与烫金 <code>Merry Christmas</code>，保留壁炉暖金 vs 窗外冷蓝对冲光影。</figcaption>
+  </figure>
+</div>
+
+<div class="pdiff">
+  <div class="pdiff-col bad">
+    <div class="pdiff-head"><span>触发 Miku 先验的危险词</span><span>Rella 0.48</span></div>
+    <div class="pdiff-body"><span class="hl-bad">hyper-voluminous hair unfurls across the entire canvas</span>... tips thinning and <span class="hl-bad">dissolving into glowing translucent aqua strands</span></div>
+  </div>
+  <div class="pdiff-col good">
+    <div class="pdiff-head"><span>稳定去先验写法 + TextFusion 海报字</span><span>Rella 0.30 ~ 0.35</span></div>
+    <div class="pdiff-body"><span class="hl-good">straight waist-length silver-white hair softly shading to ash-gray at the tips with neat straight bangs hanging freely</span>... <span class="hl-light">warm golden amber fireplace &amp; fairy-light glow</span> vs <span class="hl-media">icy-blue moonlight from frosted snow window</span>... <span class="hl-good">glowing gold serif English typography reading "Merry Christmas"</span></div>
+  </div>
+</div>
+
+<figure class="demo" style="max-width:440px">
+  <a href="assets/guides/lora-panel.png" target="_blank" rel="noopener"><img loading="lazy" width="339" height="348" src="assets/guides/lora-panel.png" alt="Krea 2 画室中的 LoRA 加载器初版实拍"></a>
+  <figcaption>为方便反复微调 <code>Rella</code>（<code>0.48 → 0.35 → 0.30</code>）并默认关闭角色 LoRA 防串脸，我们在画室中上线了 <strong>LoRA 加载器（初版 v1）</strong>，规范见 <a href="workflows.html#comp-lora-loader">图片工作流 · LoRA 加载器</a>。</figcaption>
+</figure>
+
+<!-- ================= EXP 3 (Side-by-Side Flat!) ================= -->
+<h2 id="exp3"><span class="step-tag">实验三</span>远看像壁纸，放大看 5 处细节翻车？微观精修与圣诞道具满载</h2>
+<p><strong>本阶段核心问题</strong>：<code>F01</code> 的氛围与构图已经非常出色，但放大审视角色设定（对照《约稿速查资料 - 霜叶》）仍有 5 处硬伤，桌面圣诞道具也不够丰富：</p>
+<div class="tbl-wrap"><table>
+  <thead><tr><th>暴露问题（F01 初版）</th><th>精准修复提示词策略</th><th>实测踩出的新坑</th></tr></thead>
+  <tbody>
+    <tr><td>狐耳太尖太竖，像狼耳</td><td>改为 <code>softly rounded plush tips, set slightly lower on the sides, angled softly outward</code>（低位微圆飞机耳）</td><td>若顺手写 <code>arched headband</code> 易在头顶多出一根细头梁，删除该词即可根治</td></tr>
+    <tr><td>头戴式耳机只有单侧耳罩</td><td>写明 <code>one single symmetrical pair resting around her neck like a collar, both matching left and right circular earcups resting evenly against her collarbones</code></td><td>构造一次修准，彻底对称</td></tr>
+    <tr><td>右肩源石太重太黑</td><td>删掉大块结晶词，强调 <code>silky, smooth, porcelain-soft glowing skin catching a warm honey highlight</code></td><td>肩颈肌肤通透感大幅提升</td></tr>
+    <tr><td>缺少霜叶标志 <code>KEE</code> 字样</td><td>在毛衣胸口加 <code>neat dark woven brand patch embroidered with crisp white lettering reading "KEE"</code></td><td><code>TextFusion</code> 一次印准</td></tr>
+    <tr><td>圣诞氛围道具偏少</td><td>铺满透明玻璃纸红丝带包装<strong>平安果</strong>、笑脸糖霜<strong>姜饼人</strong>、红白<strong>拐杖糖</strong>、发光<strong>圣诞雪花水晶球</strong>与<strong>胡桃夹子</strong></td><td>⚠️ 英文提示词里顺手括注了中文 <code>(平安果)</code>，结果被 <code>TextFusion</code> 忠实印成了杯身乱码 <code>平果</code>！</td></tr>
+  </tbody>
+</table></div>
+
+<div class="sbs-grid">
+  <figure class="sbs-card before">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s3-before-f01.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s3-before-f01.jpg" alt="Before：F01 初版尖耳单耳机且道具较少"></a><span class="sbs-pill">Before · F01 初版（尖耳 / 单耳机 / 重源石）</span></div>
+    <figcaption><strong>初版缺陷</strong>：狐耳过尖像狼耳、脖颈耳机只有左半边耳罩、右肩矿石纹理过黑、毛衣无 <code>KEE</code> 标志，左下桌角道具偏空。</figcaption>
+  </figure>
+  <figure class="sbs-card after">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s3-after-f08.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s3-after-f08.jpg" alt="After：F08 五项精修满载平安果姜饼人"></a><span class="sbs-pill">After · F08 精修满载圣诞道具 (42.3s)</span></div>
+    <figcaption><strong>五项齐修</strong>：低位微圆飞机狐耳、对称双耳罩耳机、光滑肩颈肌肤、清晰 <code>KEE</code> 织标，满桌玻璃纸平安果、笑脸姜饼人与雪花水晶球。唯一瑕疵是杯身被印上了「平果」乱码。</figcaption>
+  </figure>
+</div>
+
+<div class="callout warn">
+  <strong>重要踩坑记录（TextFusion 汉字污染）</strong>：启用 <code>TextFusion</code> 后，模型对提示词里的任何字面文字都极度敏感。哪怕在英文正文里括注一个中文词（如 <code>peace apples (平安果)</code>），它也会把汉字印到杯子或礼盒上。<strong>对策</strong>：全篇纯英文 + 正向限定 <code>Every visible word is strictly English, limited only to "KEE" and "Merry Christmas"</code>。
+</div>
+
+<!-- ================= EXP 4 (Pixel-Locked Slider!) ================= -->
+<h2 id="exp4"><span class="step-tag">实验四</span>99% 都满意，能只改杯子和眼睛吗？像素锁位 2× 局部重绘</h2>
+<p><strong>本阶段核心问题</strong>：<code>F08</code> 的整体氛围和道具几乎满分，能不能<strong>原封不动锁死其余 99% 像素</strong>，只把马克杯上的“平果”乱码擦成干净红雪花纹，并顺手精修眼睛？</p>
+<ul>
+  <li><strong>失败路径（MOSS Edit 裁切重绘）</strong>：裁切块送进 MOSS Edit 重绘后整体漂移约 15 像素，贴回原图蒙版明显错位。</li>
+  <li><strong>成功路径（Krea 2 原生 <code>SetLatentNoiseMask</code> 2× 放大重绘）</strong>：把杯子与面部各裁出 <code>512×512</code> 放大至 <code>1024×1024</code> 做潜空间掩码重绘，<strong>临时取消勾选 TextFusion LoRA</strong>（防它继续写字！），<code>er_sde 12 步</code> 后缩回原尺寸用高斯羽化贴回——<strong>0.0 像素偏移，99% 像素逐位无损！</strong></li>
+</ul>
+
+<figure class="compare-card compare-narrow">
+  <div class="compare">
+    <img width="720" height="840" src="assets/guides/krea2-candy/s4-before-mug-eye.jpg" alt="左：F08 原图杯身有平果乱码">
+    <div class="compare-after"><img width="720" height="840" src="assets/guides/krea2-candy/s4-after-mug-eye.jpg" alt="右：2x 像素锁位重绘后杯身变为红雪花纹"></div>
+    <div class="compare-handle"><div class="compare-knob">⇄</div></div>
+    <span class="compare-label left">Before · F08 原图（杯身「平果」乱码）</span>
+    <span class="compare-label right">After · 2× 锁位重绘（红雪花杯 + 锐眼）</span>
+    <input type="range" min="0" max="100" value="50" aria-label="局部放大对比 F08 像素锁位局部重绘前后">
+  </div>
+  <figcaption><strong>1:1 像素锁位实证（支持精细滑动对比）</strong>：来回拖动滑块观察马克杯和手指边界——杯身「平果」乱码无痕变成暖光釉面红雪花纹，而手指、棉花糖、拐杖糖、毛衣针脚与 <code>KEE</code> 标纹丝未动。</figcaption>
+</figure>
+
+<!-- ================= EXP 5 (Side-by-Side Global + Pixel-Locked 4x Eye Slider!) ================= -->
+<h2 id="exp5"><span class="step-tag">实验五</span>还原官方「空心白色菱形眼 ◇」并拉上 2K / 2.3K 原生分辨率</h2>
+<p><strong>本阶段核心问题</strong>：对照官方眼部特写才发现，霜叶标志性的「菱形眼」并不是实心黑菱形，而是<strong>清透樱桃红虹膜正中央一枚发光的空心白色细边竖菱形环 <code>◇</code></strong>；同时我们也希望拉高到 <code>2304×1296</code>（2.3K）与 <code>2560×1440</code>（2K），验证 16 GB 显存在超高分辨率下的细节上限。</p>
+
+<div class="pdiff">
+  <div class="pdiff-col bad">
+    <div class="pdiff-head"><span>旧瞳孔描述（易画出实心黑菱形）</span><span>1080p 潜空间偏小</span></div>
+    <div class="pdiff-body">...vivid glowing ruby-red eyes with <span class="hl-bad">dark four-pointed diamond-shaped pupils</span>...</div>
+  </div>
+  <div class="pdiff-col good">
+    <div class="pdiff-head"><span>破局黄金描述（单步直出空心白菱形 ◇）</span><span>原生 2304×1296 一次命中</span></div>
+    <div class="pdiff-body">...<span class="hl-good">distinctive crisp glowing hollow white diamond outline rings (bright white hollow rhombus shape ◇ with red inside) centered inside smooth translucent cherry-crimson irises</span>...</div>
+  </div>
+</div>
+
+<p>下面先用<strong>像素对齐的 4× 眼部特写滑动对比</strong>看清瞳孔从实心黑红瞳变为空心白色菱形轮廓 <code>◇</code> 的瞬间，再用<strong>全局并排平铺</strong>对照 1080p 与原生 2.3K 单步直出在发丝顺直度（彻底消除两侧外拐“羊耳发”）与材质锐度上的差距：</p>
+
+<figure class="compare-card compare-narrow">
+  <div class="compare">
+    <img width="660" height="480" src="assets/guides/krea2-candy/s6-eye-before.png" alt="左：实心暗色菱形红瞳">
+    <div class="compare-after"><img width="660" height="480" src="assets/guides/krea2-candy/s6-eye-after.png" alt="右：空心白色细边菱形轮廓红瞳"></div>
+    <div class="compare-handle"><div class="compare-knob">⇄</div></div>
+    <span class="compare-label left">Before · 实心暗色红瞳</span>
+    <span class="compare-label right">After · 官方空心白菱形环 ◇</span>
+    <input type="range" min="0" max="100" value="50" aria-label="4倍放大对比实心红瞳与空心白色菱形瞳">
+  </div>
+  <figcaption><strong>4× 眼部像素对齐特写（支持精细滑动对比）</strong>：同一张脸部、同一排睫毛与刘海——拖动滑块即可看清实心黑红瞳如何被替换为清透樱桃红虹膜正中的发光空心白色细边菱形环 <code>◇</code>。</figcaption>
+</figure>
+
+<div class="sbs-grid">
+  <figure class="sbs-card before">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s5-before-1080p.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s5-before-1080p.jpg" alt="Before：1080p 实心红瞳版"></a><span class="sbs-pill">Before · 1080p 实心红瞳版 (60.0s)</span></div>
+    <figcaption><strong>1080p 局限</strong>：眼部所占潜变量像素较少，细微的空心白菱形很难一步成型，且双颊旁仍有轻微外翘碎发。</figcaption>
+  </figure>
+  <figure class="sbs-card after">
+    <div class="sbs-media"><a href="assets/guides/krea2-candy/s5-after-2304.jpg" target="_blank" rel="noopener"><img loading="lazy" width="1280" height="720" src="assets/guides/krea2-candy/s5-after-2304.jpg" alt="After：原生 2304x1296 单步直出空心白菱形眼"></a><span class="sbs-pill">After · 原生 2.3K 单步直出 ◇ (89.5s)</span></div>
+    <figcaption><strong>2.3K 潜空间红利</strong>：配合 <code>VAEDecodeTiled</code> 在 16 GB 显存一步直出——空心白菱形眼 <code>◇</code>、顺直银白长发、透明玻璃纸平安果与姜饼人糖霜全部一次到位。</figcaption>
+  </figure>
+</div>
+
+<!-- ================= FINAL GOLDEN RECIPE ================= -->
+<h2 id="final-recipe">最终黄金配方与可复制 2.3K 提示词</h2>
+<div class="callout">
+  <strong>一图流复现参数</strong>：底模 <code>Krea 2 Turbo INT8 ConvRot</code> · 采样器 <code>er_sde</code> · 12 步 · CFG <code>1.0</code> · 分辨率 <code>2304×1296</code>（开启 <code>VAEDecodeTiled</code> tile 512 / overlap 64）· LoRA 串：<code>Masterpieces v51 (0.72 / 1.0)</code> + <code>Houtei9 (0.70 / 0.0)</code> + <code>Rella (0.30 / 0.0)</code> + <code>TextFusion (1.0 / 1.0)</code>。
+</div>
+
+<div class="cmd">
+  <div class="cmd-bar"><span>Krea 2 · 2304×1296 原生单步直出黄金提示词（纯英文防乱码）</span><button type="button" id="copy-golden">复制提示词</button></div>
+  <pre id="golden-prompt">A luminous, ultra-crisp ultra-high-resolution Japanese anime Christmas poster illustration in jewel-toned candy-art lighting, starring Frostleaf (from Arknights) celebrating a cozy Christmas Eve indoors. She is a graceful young woman with sleek, silky, completely straight waist-length silver-white hair softly shading to ash-gray at the tips, neat straight bangs framing her face and straight smooth side locks hanging cleanly straight downward past her cheeks without any outward curls or wavy tufts. She has distinctive crisp glowing hollow white diamond outline rings (bright white hollow rhombus shape ◇ with red inside) centered inside smooth translucent cherry-crimson irises, looking toward the viewer with a gentle serene smile, and a pair of small, plush, gently rounded silver-gray fox ears with dark charcoal tips set low on the sides of her head and tilted softly outward in a relaxed cozy angle. Around her neck rests ONE single symmetrical pair of sleek matte-black and ruby-red circular over-ear headphones resting like a collar, with both matching left and right circular earcups visible evenly against her collarbones. Her exposed collarbone and shoulder show completely smooth, clean, porcelain-soft glowing skin catching warm golden light. She sits curled up comfortably on a cream faux-fur rug beside a glowing decorated Christmas tree, wearing an oversized warm cream-white and burgundy knit off-shoulder Christmas sweater featuring a neat dark woven brand patch on the left chest embroidered with crisp white letters reading "KEE", festive snowflake knit patterns, cozy knit shorts, and adorable fluffy plush white bunny-shaped indoor slippers with pink inner ears. She holds a steaming ceramic holiday mug painted with tiny white snowflakes and topped with melting marshmallows and a red-and-white peppermint candy cane. On the low wooden table and plush rug right beside her is an abundant festive holiday spread: glossy red Christmas Eve apples wrapped individually in sparkling clear cellophane tied with red-and-gold satin ribbons, cute iced smiling gingerbread man cookies, a wooden plate of frosted star sugar cookies and stollen slices, miniature wrapped gift boxes with gold bows, a glowing glass Christmas snow globe, holly sprigs with red berries, frosted pinecones, and a tiny wooden nutcracker figurine. Three-stage cinematic candy lighting: warm golden-amber glow from twinkling tree fairy lights, glowing candles, and fireplace flames pours through translucent frosted snow-dusted windowpanes, glass ornaments, and sparkling cellophane gift wraps, casting luminous golden bokeh orbs, crisp rim highlights along her sleek straight silver hair and plush fox ears, and gentle icy-blue moonlit winter snow visible outside the tall window for rich warm-cool depth. In the upper right sky area, graceful glowing warm-gold serif English typography cleanly reads "Merry Christmas" nestled softly beside delicate snowflake accents. Every visible word in the image is strictly English, limited only to "KEE" and "Merry Christmas". Ultra-fine tapered anime linework, 4K crisp details, luminous pearl skin, jewel-like eyes, refined commercial key visual.</pre>
+</div>
+
+<p>延伸阅读：<a href="image-workflows.html">返回图片工作流列表</a> · <a href="workflows.html">图片工作流：功能组件装配、架构与性能测试</a> · <a href="workflows.html#comp-lora-loader">LoRA 加载器规范</a> · <a href="notes/krea2-candy-lora.md">Markdown 版笔记</a></p>
+</section></article></main>
+<script src="assets/compare.js"></script>
+<script>
+(function(){
+  const SCENES = {
+    s01: {
+      w: 1280, h: 731,
+      versions: {
+        0: { label: '首轮 · 三项', src: 'assets/guides/krea2-candy/aligned/s01-v0-three.jpg' },
+        1: { label: '四项 (+TextFusion)', src: 'assets/guides/krea2-candy/aligned/s01-v1-four.jpg' },
+        2: { label: '五项 (+Kani2reR)', src: 'assets/guides/krea2-candy/aligned/s01-v2-five.jpg' }
+      }
+    },
+    s03: {
+      w: 1280, h: 731,
+      versions: {
+        0: { label: '首轮 · 三项', src: 'assets/guides/krea2-candy/aligned/s03-v0-three.jpg' },
+        2: { label: '五项复测', src: 'assets/guides/krea2-candy/aligned/s03-v2-five.jpg' },
+        3: { label: '五项 + 极光旧梦', src: 'assets/guides/krea2-candy/aligned/s03-v3-aurora.jpg' }
+      }
+    },
+    s04: {
+      w: 784, h: 1120,
+      versions: {
+        0: { label: '首轮 · 三项', src: 'assets/guides/krea2-candy/aligned/s04-v0-three.jpg' },
+        2: { label: '五项复测', src: 'assets/guides/krea2-candy/aligned/s04-v2-five.jpg' },
+        3: { label: '极光旧梦 v1.3', src: 'assets/guides/krea2-candy/aligned/s04-v3-aurora.jpg' },
+        4: { label: 'Niji Sweet Spot v3', src: 'assets/guides/krea2-candy/aligned/s04-v4-niji.jpg' }
+      }
+    }
+  };
+
+  function bindSlider(el){
+    const after = el.querySelector('.compare-after');
+    const handle = el.querySelector('.compare-handle');
+    const range = el.querySelector('input[type="range"]');
+    if (!after || !handle || !range) return;
+    function setPos(p){
+      const clamped = Math.max(0, Math.min(100, Number(p)));
+      after.style.clipPath = 'inset(0 0 0 ' + clamped + '%)';
+      handle.style.left = clamped + '%';
+      range.value = String(Math.round(clamped));
+    }
+    range.addEventListener('input', () => setPos(range.value));
+    let dragging = false;
+    function updateFromClientX(clientX){
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      setPos(((clientX - rect.left) / rect.width) * 100);
+    }
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true;
+      if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch(_){} }
+      updateFromClientX(e.clientX);
+    });
+    el.addEventListener('pointermove', (e) => { if (dragging) updateFromClientX(e.clientX); });
+    el.addEventListener('pointerup', () => { dragging = false; });
+    el.addEventListener('pointercancel', () => { dragging = false; });
+    setPos(50);
+  }
+
+  document.querySelectorAll('.aligned-box').forEach((box) => {
+    const key = box.dataset.aligned;
+    const cfg = SCENES[key];
+    if (!cfg) return;
+    const stage = box.querySelector('.aligned-stage');
+    let pair = box.querySelector('.pair-pills button.on').dataset.pair;
+    let mode = box.querySelector('.mode-pills button.on').dataset.mode;
+
+    function render(){
+      const a = cfg.versions[pair[0]];
+      const b = cfg.versions[pair[1]];
+      if (mode === 'slide') {
+        stage.classList.toggle('portrait', cfg.h > cfg.w);
+        stage.innerHTML =
+          '<div class="compare">' +
+            '<img width="' + cfg.w + '" height="' + cfg.h + '" src="' + a.src + '" alt="左：' + a.label + '">' +
+            '<div class="compare-after"><img width="' + cfg.w + '" height="' + cfg.h + '" src="' + b.src + '" alt="右：' + b.label + '"></div>' +
+            '<div class="compare-handle"><div class="compare-knob">⇄</div></div>' +
+            '<span class="compare-label left">左 · ' + a.label + '</span>' +
+            '<span class="compare-label right">右 · ' + b.label + '</span>' +
+            '<input type="range" min="0" max="100" value="50" aria-label="对比 ' + a.label + ' 与 ' + b.label + '">' +
+          '</div>';
+        bindSlider(stage.querySelector('.compare'));
+      } else {
+        stage.classList.remove('portrait');
+        stage.innerHTML =
+          '<div class="sbs-grid" style="margin:0">' +
+            '<figure class="sbs-card before"><div class="sbs-media"><a href="' + a.src + '" target="_blank" rel="noopener"><img width="' + cfg.w + '" height="' + cfg.h + '" src="' + a.src + '" alt="' + a.label + '"></a><span class="sbs-pill">左 · ' + a.label + '</span></div></figure>' +
+            '<figure class="sbs-card after"><div class="sbs-media"><a href="' + b.src + '" target="_blank" rel="noopener"><img width="' + cfg.w + '" height="' + cfg.h + '" src="' + b.src + '" alt="' + b.label + '"></a><span class="sbs-pill">右 · ' + b.label + '</span></div></figure>' +
+          '</div>';
+      }
+    }
+
+    box.querySelectorAll('.pair-pills button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pair = btn.dataset.pair;
+        box.querySelectorAll('.pair-pills button').forEach((x) => x.classList.toggle('on', x === btn));
+        render();
+      });
+    });
+    box.querySelectorAll('.mode-pills button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        box.querySelectorAll('.mode-pills button').forEach((x) => x.classList.toggle('on', x === btn));
+        render();
+      });
+    });
+    render();
+  });
+
+  const btn = document.getElementById('copy-golden');
+  const pre = document.getElementById('golden-prompt');
+  if (btn && pre) {
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = '已复制'; }
+      catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = '已选中，请手动复制'; }
+      setTimeout(() => { btn.textContent = '复制提示词'; }, 2400);
+    });
+  }
+})();
+</script>
+</body></html>
