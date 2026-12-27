@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目说明规范 · 注释、灰字与按需帮助 | 本地 AI 实践笔记</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{background:#fbfaf6f7;position:sticky;top:0;z-index:10;border-bottom:1px solid #dadfd9;backdrop-filter:blur(8px)}
+nav,article{max-width:1160px;padding:0 5%;margin:auto}nav{display:flex;align-items:center;height:74px;gap:24px}nav b{margin-right:auto;letter-spacing:.06em}nav b a{color:inherit;text-decoration:none}nav b:before{content:">_";background:#163f40;color:#b9efcc;padding:5px 7px;margin-right:12px;border-radius:6px;font:700 16px monospace}
+a{color:#00685d;text-underline-offset:4px}nav a,aside a{text-decoration:none;color:#425558}nav a{font-weight:600;padding:5px 1px;border-bottom:2px solid transparent}a:hover,nav a.on{color:#007968;border-color:#007968}
+article{display:grid;grid-template-columns:20% minmax(0,1fr);gap:6%;padding-block:46px 96px}
+aside{position:sticky;top:110px;align-self:start;font-size:14px}aside b,small{color:#007465;letter-spacing:.08em;font-weight:700}aside .toc-part{display:block;margin:18px 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:#007465;text-transform:uppercase}aside a{display:block;margin:7px 0;line-height:1.55;padding-left:8px;border-left:2px solid transparent}aside a:hover{border-left-color:#007968;color:#007968}aside a.sep{border-top:1px solid #d2ddd6;border-left:0;padding:14px 0 0;margin-top:18px}
+.crumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13.5px;color:#556d6d;margin-bottom:10px}.crumb a{text-decoration:none;font-weight:600}.crumb span.cat{background:#dfeee7;color:#0d5b50;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+h1{font-size:clamp(28px,3.1vw,40px);line-height:1.3;margin:10px 0 12px}
+
+h2{font-size:21px;line-height:1.45;border-top:1px solid #d9dfd9;margin:30px 0 12px;padding-top:22px}
+p{margin:10px 0}li{margin:7px 0}ul,ol{padding-left:1.45em}li::marker{color:#00685d;font-weight:700}
+.decision{display:grid;grid-template-columns:7em 1fr;gap:8px 20px;margin:18px 0}
+dt{color:#00685d;font-weight:bold}dd{margin:0}
+.example{background:#edf4ef;border:1px solid #cfded5;border-radius:13px;margin:17px 0;padding:18px 22px}
+.example strong{display:flex;align-items:center;gap:5px}
+button{border:0;background:transparent;color:#00675a;font:700 21px/1 sans-serif;cursor:help;min-width:36px;min-height:36px;border-radius:50%}
+button:is(:hover,:focus-visible,[aria-expanded=true]){background:#d2e8dc}
+#hint{color:#fff;background:#173e3d;border-radius:9px;max-width:25em;padding:10px 14px;margin-top:8px;line-height:1.55}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #d9dfd9;text-align:left;vertical-align:top;padding:10px 12px}
+th{background:#edf4ef}td:first-child{width:34%}
+@media(max-width:800px){aside{display:none}article{display:block;padding-block:26px}header{position:static}nav{height:auto;flex-wrap:wrap;gap:6px 9px;padding-block:13px;font-size:13px}nav b{flex-basis:100%}.decision{grid-template-columns:1fr;gap:3px}dt{margin-top:8px}td,th{padding:9px 7px}html{scroll-padding:14px}}
+</style></head><body id="top"><header><nav><b><a href="index.html">本地 AI 实践笔记</a></b><a href="index.html#gemini">Gemini</a><a href="index.html#codex">Codex</a><a href="image-workflows.html" >图片工作流</a><a href="index.html#components" aria-current="location" class="on">通用组件</a><a href="index.html#python">Python 实践</a></nav></header>
+
+<main><article>
+<aside><b>本篇目录</b><a href="#decide">写之前</a><a href="#help">ⓘ 怎么用</a><a href="#examples">常见改法</a><a href="#review">写完再查</a><a href="index.html#components">返回通用组件</a></aside>
+<section>
+<h1>项目说明规范</h1>
+<p><strong>删掉这句话会影响哪一步？</strong> 如果不影响操作或判断，就删掉。</p>
+<p>每次为画室、组件或项目页面写注释、灰字、占位符、图注和状态消息，都先做这个判断。</p>
+<h2 id="decide">写之前，先决定放在哪里</h2>
+<dl class="decision">
+<dt>直接删除</dt><dd>重复按钮名称、罗列功能、介绍开发进度或解释实现细节。未开放的操作不占位置。</dd>
+<dt>收进 ⓘ</dt><dd>快捷键、大小限制和推荐参数放到对应标题旁，只讲这个字段。</dd>
+<dt>当场显示</dt><dd>在出错处说清原因和下一步。问题解决后撤掉提示。</dd>
+<dt>操作前提醒</dt><dd>覆盖、删除或公开分享前，直接说明影响和对象。</dd>
+</dl>
+<p>优先改清楚按钮名和字段名。能用“保存原图”说清楚，就不用在按钮下面再解释一遍。占位符只放有用的输入示例，不能代替字段名。</p>
+<h2 id="help">ⓘ 怎么用</h2>
+<p>把鼠标移到 ⓘ、用 Tab 聚焦或在手机上点按。按 Esc、再次点按或点到外面即可收起。</p>
+<div class="example"><strong>参考图<button type="button" aria-label="参考图说明" aria-expanded="false" aria-describedby="hint" aria-controls="hint">ⓘ</button></strong><div hidden id="hint" role="tooltip">拖入或粘贴一张图片，最大 20 MB。底图按输出比例居中裁剪。</div></div>
+<p>没有额外信息就不放图标。说明用一两句短话，先说操作，再说限制或结果。不要把原来的整段灰字搬进浮层。</p>
+<h2 id="examples">常见改法</h2>
+<table><thead><tr><th>场景</th><th>处理方式</th></tr></thead><tbody>
+<tr><td>预览为空</td><td>保留“加载上次”和“打开文件夹”，删掉复述按钮用途的说明。</td></tr>
+<tr><td>CFG 的影响</td><td>在 CFG 标题旁的 ⓘ 中写“CFG 为 1 时跳过负面提示词。”</td></tr>
+<tr><td>图片过大</td><td>上传前把限制收进 ⓘ。超限后直接提示“图片超过 20 MB，请压缩后重试。”</td></tr>
+<tr><td>功能尚在开发</td><td>删掉进度公告。已有可用入口时，直接给出操作。</td></tr>
+<tr><td>保存成功</td><td>短暂显示保存结果，随后收起。持续变化的队列数量和已选项计数可以保留。</td></tr>
+</tbody></table>
+<p>图注只补充读者看不出的关键条件或验证结果。代码注释只解释必要的约束、原因和例外，避免逐行复述代码。开发计划留在仓库的任务记录里。</p>
+<h2 id="review">写完再查一遍</h2>
+<ol>
+<li>不展开帮助，通读首屏、空白页、表单和弹窗。删掉不改变操作的句子，检查同一信息是否出现两次。</li>
+<li>逐个打开 ⓘ。确认内容与标题对应，键盘和触屏都能打开、关闭，窄屏不截字。</li>
+<li>实际触发一次失败，再修正输入。确认错误直接出现、处理方法明确、解决后消失。</li>
+<li>查看修改差异和最终页面。发现违规就改，改后重测受影响的状态。</li>
+</ol>
+</section></article></main>
+<script>
+const button=document.querySelector('button'),tip=document.getElementById('hint');
+let pinned=false,timer;
+function show(){clearTimeout(timer);tip.hidden=false;button.setAttribute('aria-expanded','true')}
+function hide(){clearTimeout(timer);pinned=false;tip.hidden=true;button.setAttribute('aria-expanded','false')}
+function defer(){if(!pinned)timer=setTimeout(hide,200)}
+button.onpointerenter=e=>{if(e.pointerType==='mouse')show()};
+button.onpointerleave=defer;
+button.onfocus=()=>{if(button.matches(':focus-visible'))show()};
+button.onblur=hide;
+button.onclick=()=>{if(pinned){hide();return}show();pinned=true};
+tip.onpointerenter=()=>clearTimeout(timer);tip.onpointerleave=defer;
+document.addEventListener('pointerdown',e=>{if(!button.contains(e.target)&&!tip.contains(e.target))hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+</script></body></html>

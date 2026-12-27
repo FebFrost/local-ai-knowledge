@@ -59,7 +59,7 @@ table{border-collapse:collapse;font-size:14.5px;width:100%}td,th{text-align:left
   <a href="#comp-assembly">复用的通用组件</a>
   <a href="#comp-domain">工作流专有组件</a>
   <a href="#comp-lora-loader">↳ LoRA 加载器（v1）</a>
-  <a href="#studio-ui">画室组件 1.0.0 与保存原图</a>
+  <a href="#studio-ui">画室组件与保存原图</a>
   <a href="#studio-rollout">兼容性与分批升级</a>
   <a href="#model-matrix">多模型能力对比表</a>
   <span class="toc-part">二 · 架构与部署</span>
@@ -163,12 +163,14 @@ table{border-collapse:collapse;font-size:14.5px;width:100%}td,th{text-align:left
   <li><a href="https://civitai.red/models/3005005?modelVersionId=3450293">sekali_p · anima v2-nor</a> 使用 Normal 版。触发词 <code>@skp_n</code>，Model 初值 0.7，CLIP 初值 1。</li>
 </ul>
 <p>安装时选 Anima 版本，将原名为 <code>anifr_v2.safetensors</code> 和 <code>SKP_N_v2.safetensors</code> 的文件放进 Windows「下载」文件夹，点「校验并导入」。两项都勾选后会显示「已启用 2 / 2」。实测双选出图后，先全不选，再从历史图点「载入参数」，两项都会恢复。</p>
-<h3 id="studio-ui"><span class="comp-badge">画室组件 1.0.0</span>1.3 在哪里生成和保存原图？</h3>
+<h3 id="studio-ui"><span class="comp-badge">画室组件 1.2.0</span>1.3 在哪里生成和保存原图？</h3>
+<p>快捷键、CFG 和参考图限制收在标题旁的 ⓘ 中。新增说明须遵循<a href="ui-copy.html">项目说明规范</a>。</p>
 <p>六套画室已使用同一版操作栏。刷新页面后，<strong>生成图像</strong>在提示词框右上角，收藏在它左侧。预览和放大窗口都能保存原图。若只看到旧版按钮，先确认打开的是对应画室，再强制刷新。</p>
 <h4>提示词 1.1.0 与操作栏 1.0.0</h4>
 <p>鼠标点选与按 Enter 确认候选词的效果一致。光标跳到分隔符之后，接着打字就能插入下一个词。需要保留自定义词时，按 Esc 收起候选再按 Enter。<a href="#anima-enter">查看换行和选词快捷键</a>。</p>
 <figure class="demo studio-demo" style="max-width:489px"><a href="assets/guides/studio-pick.webp" target="_blank" rel="noopener"><img loading="lazy" src="assets/guides/studio-pick.webp" width="489" height="286" alt="JANKU 提示词框右上方是生成按钮，鼠标点选 sky 后保留 clouds 和 ocean"></a><figcaption>JANKU 实录，使用示例词表。在 clouds 前点选 sky，会补上逗号和空格，后面的两个词保持原样。</figcaption></figure>
-<h4 id="studio-save">图片预览 1.1.0 · 在两处保存同一张原图</h4>
+<h4 id="studio-save">图片预览 1.2.0 · 保存原图</h4>
+<p>刷新时预览与种子留空。点“加载上次”恢复最新图片与提示词。要使用原种子，选中图片后点“载入参数”。也可以在图片上右键保存，点放大图外的空白可关闭查看器。</p>
 <ol>
  <li>从历史记录选图，在预览栏点「保存原图」。也可以先点图放大，切到想要的图片，再点顶部的「保存原图」。缩放比例不影响导出尺寸。</li>
  <li>默认使用浏览器下载目录。支持选择目录的浏览器可以点旁边的 ▾，选择文件夹并允许写入。各画室分别记忆目录。指定目录中已有同名文件时，自动追加序号。「打开文件夹」仍定位生成源图。</li>
@@ -178,7 +180,7 @@ table{border-collapse:collapse;font-size:14.5px;width:100%}td,th{text-align:left
 <p><strong>分享前检查元信息。</strong>导出直接复制 PNG，保留文件中已有的工作流、提示词、种子、LoRA 和参考图信息。文件名只取前 10 个标签，图内仍可能包含完整提示词。</p>
 
 <h3 id="studio-rollout"><span class="comp-badge">兼容性</span>1.4 六套画室如何分批升级？</h3>
-<p>Anima 先行验证，再按输入框数量和工作流差异分两批升级。下表记录本次已安装的版本和验证范围。版本号 <code>1.0.0</code> 指前端组件包，模型权重与推理引擎沿用原版本。</p>
+<p>Anima 先行验证，再按输入框数量和工作流差异分两批升级。下表记录本次已安装的版本和验证范围。版本号 <code>1.2.0</code> 指画室组件包，模型权重与推理引擎沿用原版本。</p>
 <div class="tbl-wrap"><table><thead><tr><th>画室</th><th>批次</th><th>提示词框</th><th>兼容性检查</th></tr></thead><tbody>
 <tr><td>Anima</td><td>先行</td><td>正负双框</td><td>分组收藏、键盘补全、两处原图保存。双 LoRA 历史参数可回填。</td></tr>
 <tr><td>Qwen 2.1</td><td>第一批</td><td>正负双框</td><td>载入单张参考图及模型模式。实机引擎离线时生成按钮禁用，模拟就绪后检查提交。</td></tr>
@@ -190,9 +192,9 @@ table{border-collapse:collapse;font-size:14.5px;width:100%}td,th{text-align:left
 <p>两批共 5 套画室，升级前后都在独立浏览器中测试。升级后每套从预览保存一张，再放大切图保存另一张。<strong>10 份导出文件的 SHA-256 都与各自源图一致。</strong>提交测试在浏览器中拦截请求，未向推理队列添加任务。目录记忆和同名处理在浏览器私有文件系统中验证。</p>
 <h4>下一次升级怎样验收和回滚？</h4>
 <ol>
- <li><strong>记录基线。</strong>登记组件包及各组件版本，按画室保存 <code>index.html</code>、<code>app.js</code>、<code>style.css</code> 和 SHA-256。先测历史图、候选词、生成按钮状态和参数回填。</li>
+ <li><strong>记录基线。</strong>登记组件包及各组件版本，依照版本清单，逐画室备份待更新文件并记录 SHA-256。先测历史图、候选词、生成按钮状态和参数回填。</li>
  <li><strong>先测副本，再分批安装。</strong>每个画室独立构建，保留各自的模型就绪条件和输入字段。先验证 Anima，再升级双框组，最后升级单框组。每批复跑基线用例，新增两处保存、切图、同名保护和窄屏检查。</li>
- <li><strong>核对结果。</strong>安装前发现基线变化就先检查本地差异。若新版本丢失标签、选错图片或不能恢复参数，暂停后续批次，核对当前版本哈希后用该画室自己的备份恢复三个文件，刷新并复测。</li>
+ <li><strong>核对结果。</strong>安装前发现基线变化就先检查本地差异。若新版本丢失标签、选错图片或不能恢复参数，暂停后续批次，核对当前版本哈希后用该画室自己的备份恢复本次更新的文件，刷新并复测。</li>
 </ol>
 
 <h3 id="model-matrix"><span class="comp-badge">模型对比</span>1.5 本机 6 套模型画室能力对比表</h3>
