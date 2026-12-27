@@ -8,6 +8,7 @@
 
 - [Gemini · 浏览器授权完成后又回到登录页](https://febfrost.github.io/local-ai-knowledge/#gemini)
 - [Codex · MSIX 离线更新后仍显示旧版本](https://febfrost.github.io/local-ai-knowledge/#codex)
+- [画室组件 1.0.0 与保存原图](workflows.html#studio-ui) · [六套画室兼容性与升级方案](workflows.html#studio-rollout)
 - [图片工作流专题列表页](image-workflows.html)（合并收录两篇专题：[图片工作流 · 功能组件装配与性能测试](workflows.html) / [如何用 Krea 2 出糖水画](krea2-candy.html)）· [交互规范](notes/image-workflows.md) · [Krea 2 笔记](notes/krea2-candy-lora.md) · [Anima 笔记](notes/anima-comfyui.md) · [示例工作流及模型清单](examples/anima/)
 - [通用组件（光标候选框、行内分组、多图输入、图片查看器、列表操作）](https://febfrost.github.io/local-ai-knowledge/#components) · [交互规范](notes/components.md)
 - [Python 实践 · Windows 无控制台启动](https://febfrost.github.io/local-ai-knowledge/#python) · [Markdown 笔记](notes/python-windows-launcher.md)
