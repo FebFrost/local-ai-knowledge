@@ -12,5 +12,6 @@
 - [图片工作流专题列表页](image-workflows.html)（合并收录两篇专题：[图片工作流 · 功能组件装配与性能测试](workflows.html) / [如何用 Krea 2 出糖水画](krea2-candy.html)）· [交互规范](notes/image-workflows.md) · [Krea 2 笔记](notes/krea2-candy-lora.md) · [Anima 笔记](notes/anima-comfyui.md) · [示例工作流及模型清单](examples/anima/)
 - [通用组件（光标候选框、行内分组、多图输入、图片查看器、列表操作）](https://febfrost.github.io/local-ai-knowledge/#components) · [交互规范](notes/components.md)
 - [Python 实践 · Windows 无控制台启动](https://febfrost.github.io/local-ai-knowledge/#python) · [Markdown 笔记](notes/python-windows-launcher.md)
+- [Agent 协作 · 总 Agent 如何分发任务并验收成果](https://febfrost.github.io/local-ai-knowledge/agent-dispatch.html) · [通用方法](https://febfrost.github.io/local-ai-knowledge/agent-dispatch.html#general) · [派单模板](https://febfrost.github.io/local-ai-knowledge/agent-dispatch.html#template) · [验收中追加需求](https://febfrost.github.io/local-ai-knowledge/agent-dispatch.html#inbox) · [霜叶游戏案例](https://febfrost.github.io/local-ai-knowledge/agent-dispatch.html#frostleaf)
 
-下载后可直接用浏览器打开 `index.html`、`image-workflows.html`、`workflows.html` 或 `krea2-candy.html`。页面使用本地样式和脚本，无需安装依赖。GitHub Pages 从 main 分支根目录发布。
+下载后可直接用浏览器打开 `index.html`、`image-workflows.html`、`workflows.html`、`krea2-candy.html` 或 `agent-dispatch.html`。页面使用本地样式和脚本，无需安装依赖。GitHub Pages 从 main 分支根目录发布。

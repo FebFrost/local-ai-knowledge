@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>本地 AI 实践笔记 · 图片工作流、通用组件与 Python 实践</title>
+<title>本地 AI 实践笔记 · 图片工作流、通用组件、Python 实践与 Agent 协作</title>
 <style>
 *{box-sizing:border-box}html{scroll-padding:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 header{background:#fbfaf6f7;position:sticky;top:0;z-index:4;border-bottom:1px solid #dadfd9}
@@ -13,7 +13,7 @@ ol{padding-left:1.55em}li{padding-left:6px;margin:12px 0}li::marker{color:#00746
 code{font: .91em/1.7 Consolas,monospace;background:#e6efea;color:#12564d;padding:2px 5px;border-radius:4px}
 .cmd{background:#152f35;color:#e0f5ef;border-radius:9px;overflow:hidden;margin:20px 0}.cmd:before{content:'PowerShell';display:inline-block;padding:10px 17px;color:#9dd6c7;font:13px monospace}button{float:right;background:none;border:0;color:#c2ecdf;cursor:pointer;padding:10px 16px}button:hover{color:white;text-decoration:underline}pre{margin:0;overflow:auto;border-top:1px solid #355055;padding:15px 18px;font-size:15px}pre code{color:inherit;padding:0;background:none}
 table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d2ddd6}th{background:#e6efea}td:first-child{width:20%;font-variant-numeric:tabular-nums}
-@media(max-width:760px){aside{display:none}article{display:block;padding-block:34px}nav{gap:15px;font-size:14px;height:60px}nav b:before{margin-right:6px;font-size:12px}h2{margin-top:26px}td,th{padding:8px}td:first-child{width:25%}.desc{font-size:16px}}
+@media(max-width:760px){aside{display:none}article{display:block;padding-block:34px}nav b:before{margin-right:6px;font-size:12px}h2{margin-top:26px}td,th{padding:8px}td:first-child{width:25%}.desc{font-size:16px}}
 @media print{aside,header,button{display:none}article{display:block;break-before:page;padding:0}pre{white-space:pre-wrap;overflow-wrap:anywhere}.cmd{background:white;color:black}}
 
 /* Anima architecture and responsive navigation */
@@ -26,8 +26,9 @@ table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-ali
 .architecture span.architecture-tag{color:#00685d;font-weight:600}
 .architecture-arrow{color:#007465;font-size:18px;line-height:1.6}
 .anima-table{overflow-x:auto}.anima-table table{width:100%}
-@media(max-width:700px){html{scroll-padding:112px}nav{height:auto;min-height:84px;gap:4px 15px;flex-wrap:wrap;padding-block:8px}nav b{flex-basis:100%;line-height:1.6}nav a{padding:1px}article{padding-block:30px}.architecture{padding:12px}.architecture-top{gap:7px}.architecture-top>div{padding:9px 5px}.anima-table td:first-child{width:auto}}
-@media(max-width:420px){nav{gap:3px 10px;font-size:13px}html{scroll-padding:126px}}
+@media(max-width:700px){article{padding-block:30px}.architecture{padding:12px}.architecture-top{gap:7px}.architecture-top>div{padding:9px 5px}.anima-table td:first-child{width:auto}}
+@media(max-width:900px){nav{height:auto;flex-wrap:wrap;gap:4px 12px;padding-block:8px;font-size:14px}nav b{flex-basis:100%}nav a{padding:3px 1px}}
+@media(max-width:520px){html{scroll-padding:132px}nav>a{flex:1 0 28%;text-align:center}}
 .demo{margin:20px 0 24px}.demo>a{display:block;cursor:zoom-in}.demo img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #14373418}
 .demo figcaption{display:flex;align-items:baseline;gap:10px;margin-top:10px;color:#475d60;font-size:14px;line-height:1.65}
 .motion{display:inline-block;position:relative;max-width:100%;vertical-align:middle;isolation:isolate}
@@ -47,9 +48,11 @@ table{border-collapse:collapse;font-size:15px}td,th{text-align:left;vertical-ali
 .moved-bar p{margin:0;font-size:14.5px;color:#475d60}
 .moved-btn{display:inline-block;background:#163f40;color:#d6f7e2;text-decoration:none;font-weight:700;font-size:14.5px;padding:10px 18px;border-radius:10px;white-space:nowrap}
 .moved-btn:hover{background:#00685d;color:#fff;text-decoration:none}
-#anima{padding-block:34px}
+#anima,#agent-dispatch{padding-block:34px}
+#agent-dispatch h2{text-wrap:balance}
+#agent-dispatch p{display:flex;flex-wrap:wrap;gap:4px 16px}
 </style></head>
-<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="image-workflows.html">图片工作流</a><a href="#components">通用组件</a><a href="#python">Python 实践</a></nav></header>
+<body id="top"><header><nav><b>本地 AI 实践笔记</b><a href="#gemini">Gemini</a><a href="#codex">Codex</a><a href="image-workflows.html">图片工作流</a><a href="#components">通用组件</a><a href="#python">Python 实践</a><a href="agent-dispatch.html">Agent 协作</a></nav></header>
 <main><article id="gemini"><aside><b>本篇目录</b><a href="#gemini-1">恢复 TUN 转发</a><a href="#gemini-2">检查 DNS 和 HTTPS</a><a href="#gemini-3">确认登录结果</a><a href="#gemini-4">排查时间线</a><a href="#top">↑ 返回顶部</a></aside><section><small>01 / Gemini　 ·　 2026.12.23</small><h1>授权完成后又回到登录页</h1><p class="desc">浏览器显示授权完成，桌面端却在换取令牌时超时。通过 Clash 的 DNS、连接日志和 OAuth 回调定位故障。</p><strong class="env">Gemini 1.29.2 · Clash for Windows 0.20.39</strong><h2 id="gemini-1">恢复 TUN 转发</h2>
 <p>浏览器显示 <code>Authorization flow complete. Please close this tab</code>，Gemini 却退回登录页。先看本次登录日志。如果出现 <code>Exchanging authorization code</code>，约 6 秒后报 <code>Failed to exchange auth code. Transport error: 86</code>，可按以下步骤复现本次修复。</p>
 <ol>
@@ -218,6 +221,15 @@ with (app / &quot;worker.log&quot;).open(&quot;ab&quot;) as log:
 <p>先在终端用同一虚拟环境的 python.exe 运行入口，保留原来的参数和起始目录。检查报错、日志、依赖和端口占用。不要仅凭端口号就结束进程。</p>
 <p>移动项目或更换电脑后，检查快捷方式的目标、起始位置和图标路径。虚拟环境通常需要在新位置重建，再重新安装依赖。</p>
 <p>Python 官方文档 · <a href="https://docs.python.org/3/library/venv.html#how-venvs-work">虚拟环境与激活</a> · <a href="https://docs.python.org/3/library/subprocess.html#subprocess.CREATE_NO_WINDOW">子进程窗口</a> · <a href="https://docs.python.org/3/library/sys.html#sys.__stdout__">标准流限制</a></p>
+</section></article>
+<article id="agent-dispatch"><aside><b>06 / Agent 协作</b><a href="#top">↑ 返回顶部</a></aside><section>
+<div class="moved-bar">
+  <div>
+    <h2>总 Agent 如何分发任务并验收成果</h2>
+    <p><a href="agent-dispatch.html#general">通用方法</a> <a href="agent-dispatch.html#template">派单模板</a> <a href="agent-dispatch.html#inbox">验收中追加需求</a> <a href="agent-dispatch.html#frostleaf">霜叶游戏案例</a></p>
+  </div>
+  <a class="moved-btn" href="agent-dispatch.html">阅读 Agent 协作指南 →</a>
+</div>
 </section></article>
 </main>
 <script>

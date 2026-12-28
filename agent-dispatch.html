@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>总 Agent 如何分发任务并验收成果 · 本地 AI 实践笔记</title>
+<meta name="description" content="用会务手册和《霜叶》试玩案例，练习选负责人、写派单、接住追加需求和复核交付。附可复制的派单模板、对话分工表与两组离线画面对照。">
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header{background:#fbfaf6f7;position:sticky;top:0;z-index:10;border-bottom:1px solid #dadfd9;backdrop-filter:blur(8px)}
+nav,article{max-width:1160px;padding:0 5%;margin:auto}nav{display:flex;align-items:center;height:74px;gap:24px}nav b{margin-right:auto;letter-spacing:.06em}nav b a{color:inherit;text-decoration:none}nav b:before{content:">_";background:#163f40;color:#b9efcc;padding:5px 7px;margin-right:12px;border-radius:6px;font:700 16px monospace}
+a{color:#00685d;text-underline-offset:4px}nav a,aside a{text-decoration:none;color:#425558}nav a{font-weight:600;padding:5px 1px;border-bottom:2px solid transparent}a:hover,nav a.on{color:#007968;border-color:#007968}
+:focus-visible{outline:3px solid #007465;outline-offset:3px}
+article{display:grid;grid-template-columns:20% minmax(0,1fr);column-gap:6%;padding-block:46px 96px}
+.intro,.chapters{grid-column:2;min-width:0}
+aside{grid-column:1;grid-row:1/3;position:sticky;top:110px;align-self:start;max-height:calc(100vh - 128px);overflow-y:auto;font-size:14px;padding:4px}
+summary,small{color:#007465;letter-spacing:.08em;font-weight:700}summary{cursor:pointer}
+aside a{display:block;line-height:1.55;padding:5px 0 5px 8px;border-left:2px solid transparent}aside a:hover{border-left-color:#007968;color:#007968}
+aside .toc-part{margin:14px 0 4px;font-weight:700;letter-spacing:.06em;color:#007465}
+aside a.sep{border-top:1px solid #d2ddd6;border-left:0;padding:14px 0 0;margin-top:14px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#556d6d;margin-bottom:10px}.crumb a{text-decoration:none;font-weight:600}.crumb span{background:#dfeee7;color:#0d5b50;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+h1{font-size:clamp(28px,3.1vw,40px);line-height:1.3;margin:10px 0 12px;text-wrap:balance}
+.desc{font-size:17.5px;color:#475d60;margin:10px 0 16px}
+.jumps{display:flex;flex-wrap:wrap;gap:8px}
+.jumps a{font-size:14px;font-weight:600;border:1px solid #c6dcd2;padding:6px 15px;border-radius:99px;background:#eef5f1;text-decoration:none;text-align:center}
+.jumps a:hover{border-color:#007968;background:#e2f0e9}.jumps .primary{background:#163f40;color:#d6f7e2;border-color:#163f40}.jumps .primary:hover{background:#00685d;color:white}
+.part-head{margin:36px 0 18px;padding:14px 18px;background:#eef5f1;border-left:4px solid #007465;border-radius:0 10px 10px 0}
+.part-head small{display:block;font-size:12px;letter-spacing:.1em}
+h2{margin:4px 0 0;font-size:24px;line-height:1.45;color:#143638}
+h3{font-size:20px;line-height:1.45;margin:30px 0 10px;padding-top:16px;border-top:1px solid #dbe4df;color:#163f40}
+h4{font-size:17px;color:#163f40;line-height:1.5;margin:22px 0 6px}
+p{margin:10px 0}ol,ul{padding-left:1.45em}li{margin:7px 0;padding-left:4px}li::marker{color:#007465;font-weight:700}
+blockquote{background:#f0f6f3;border-left:4px solid #007465;border-radius:0 10px 10px 0;padding:14px 18px;margin:16px 0;color:#213a3f}
+code{font:.9em/1.65 Consolas,monospace;background:#e6efea;color:#12564d;padding:2px 5px;border-radius:4px}
+.cmd{background:#152f35;color:#e0f5ef;border-radius:9px;margin:18px 0}
+.cmd-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;padding:0 6px 0 16px;color:#9dd6c7;font-size:14px;min-height:44px}
+.cmd button{background:none;border:0;color:#c2ecdf;cursor:pointer;font:600 14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;padding:10px;min-height:44px}.cmd button:hover{color:white;text-decoration:underline}.cmd button:focus-visible{outline-color:#b9efcc;outline-offset:-3px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #355055;padding:14px 16px;font:14.5px/1.9 Consolas,"Microsoft YaHei",monospace}pre code{color:inherit;padding:0;background:none;font:inherit}
+.cmd-bar [role=status]{flex:1;min-width:0;padding-block:6px;line-height:1.55}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.7;margin:16px 0 22px;table-layout:fixed}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #d2ddd6}thead th{background:#e6efea;color:#163f40}tbody th{font-weight:600;color:#163f40}
+th:first-child{width:25%}.route th:nth-child(2){width:31%}
+.demo{margin:18px 0 24px}.demo>a{display:block;cursor:zoom-in}.demo img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #14373418}
+.demo figcaption{margin-top:9px;color:#475d60;font-size:14px;line-height:1.65}
+.back{display:flex;gap:10px 20px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-top:24px}
+@media(max-width:900px){
+  header{position:static}html{scroll-padding-top:14px}nav{height:auto;flex-wrap:wrap;gap:4px 12px;padding-block:8px;font-size:14px}nav b{flex-basis:100%}nav a{padding:3px 1px}
+  article{display:block;padding-block:26px 60px}.desc{font-size:16px}
+  aside{position:static;max-height:none;overflow:visible;margin:16px 0 0;padding:0;border-top:1px solid #d2ddd6}
+  summary,aside a{padding-block:10px}.toc-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px}aside .toc-part{margin:0}aside a.sep{display:none}
+  .part-head{margin-top:15px}.jumps a{padding-block:8px}
+}
+@media(max-width:520px){nav>a{flex:1 0 28%;text-align:center}}
+@media(max-width:560px){
+  .jumps{display:grid;grid-template-columns:1fr 1fr}.jumps a{padding-inline:6px}
+  h2{font-size:21px}h3{font-size:18px}.part-head,blockquote{padding:12px 14px}
+  table{font-size:14px}td,th{padding:9px 6px}pre{font-size:14px;padding:12px}
+}
+@media print{aside,header,.jumps,.back,.cmd-bar,[role=status]{display:none}article{display:block;padding:0}.cmd{color:black;background:white}.demo,tr,blockquote,pre{break-inside:avoid}h2,h3,h4{break-after:avoid}}
+</style></head>
+<body id="top">
+<header><nav><b><a href="index.html">本地 AI 实践笔记</a></b><a href="index.html#gemini">Gemini</a><a href="index.html#codex">Codex</a><a href="image-workflows.html">图片工作流</a><a href="index.html#components">通用组件</a><a href="index.html#python">Python 实践</a><a href="agent-dispatch.html" class="on" aria-current="page">Agent 协作</a></nav></header>
+<main><article>
+<div class="intro">
+  <div class="crumb"><a href="index.html">首页</a> / <span>Agent 协作</span></div>
+  <h1>总 Agent 如何分发任务并验收成果</h1>
+  <p class="desc">如果每位负责人都说做完了，用户拿到的东西还可能在哪里出错？沿着用户实际要走的路线，找出交接点，约定各方用哪一版，最后由总 Agent 把成果连起来验一遍。</p>
+  <div class="jumps">
+    <a href="#general">通用篇</a>
+    <a class="primary" href="#template">派单模板</a>
+    <a href="#inbox">追加需求</a>
+    <a href="#frostleaf">《霜叶》游戏篇</a>
+  </div>
+</div>
+<aside aria-label="本篇目录">
+  <details open>
+    <summary>本篇目录</summary>
+    <div class="toc-groups">
+      <div>
+        <a class="toc-part" href="#general">01 · 通用篇</a>
+        <a href="#owners">选负责人和安排顺序</a>
+        <a href="#template">派单模板与示例</a>
+        <a href="#inbox">中途收到新需求</a>
+        <a href="#review">验收、返修和交接</a>
+      </div>
+      <div>
+        <a class="toc-part" href="#frostleaf">02 · 《霜叶》游戏篇</a>
+        <a href="#first-night">确定第一夜的范围</a>
+        <a href="#roles">按试玩问题找对话</a>
+        <a href="#timber">伐木场的四位负责人</a>
+        <a href="#gate">闸门的两处返修</a>
+        <a href="#woods">树林的一位执笔人</a>
+        <a href="#handoff">交接与待验项</a>
+      </div>
+    </div>
+    <a class="sep" href="#top">↑ 返回页首</a>
+  </details>
+</aside>
+<div class="chapters">
+<section aria-labelledby="general-title">
+  <div class="part-head" id="general"><small>01 · 通用篇</small><h2 id="general-title">从一份会务手册开始</h2></div>
+  <p>假设一位嘉宾取消了下午的演讲。主办方要把三点改成现场圆桌答疑，时间和会场不变。听众手册、主持人手卡都得改，印在胸牌上的二维码还得能用。<strong>今天只交预览，暂不发布。</strong></p>
+  <p>先替参会者走一遍。他从胸牌扫码，翻到议程，按索引找嘉宾，最后听见主持人报幕。即使议程已经改对，索引里的旧名字仍会把他引向一场取消的演讲。</p>
+  <table class="route" aria-label="会务手册的验收路线">
+    <thead><tr><th scope="col">验收时要问什么</th><th scope="col">谁负责</th><th scope="col">交回什么</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">三点办什么活动</th><td>议程负责人</td><td>带时段、会场和版号的议程</td></tr>
+      <tr><th scope="row">听众和主持人各看什么</th><td>手册编辑、手卡编辑</td><td>按同一版议程制作的两份预览</td></tr>
+      <tr><th scope="row">印好的码还能用吗</th><td>入口维护人</td><td>旧码指向、预览映射和发布后待查项</td></tr>
+      <tr><th scope="row">两边说法一致吗</th><td>总 Agent</td><td>从扫码到报幕的核对记录</td></tr>
+    </tbody>
+  </table>
+  <p>开工前读上一份交接，核对用户最近的修正、原稿版本、已有改动和交付权限。用户要求先保存版本时，保存并核对后再让各方写入。本例先解码、查指向，在预览里验证替换方案。公开地址留到获准发布后再验。</p>
+
+  <h3 id="owners">谁要长期负责，谁只查一次</h3>
+  <ul>
+    <li><strong>有原负责人就回原对话。</strong>补充需求、追查回归时，带上前一版和出现差异的位置。小改动由原负责人验证后直接交回。</li>
+    <li><strong>反复要做的决定交给长期对话。</strong>一类问题有独立交付物，又缺人维护时，指定负责人保存依据、接口约定和历次决定。</li>
+    <li><strong>有明确终点的检查交给临时子 Agent。</strong>请一位没参与编辑的人只读核对旧稿与指定版预览，专查索引、书签、主持人开场白。问题交原负责人修，复核结论写回交接，临时对话到此结束。</li>
+  </ul>
+  <h4>哪几件事能同时做</h4>
+  <p>想象两边都已经交稿，能直接合起来吗？还需要猜对方的决定时，先约定共同输入，或让一方先交样本。</p>
+  <p>手册和手卡可以同时查找旧名字，入口维护人也能先解码。等三点的议程确定，两位编辑各自改稿。合并印刷稿时只留一位排版负责人执笔，其他人交差异和意见。源文件若仍在改，先定下哪些改动算进本版。</p>
+  <p>共享设备、独占账号或唯一的预览环境也指定一位负责人。各方交检查清单，由他按顺序安排，能一起查的合在一次操作里。排队时先做不依赖该资源的检查。</p>
+
+  <h3 id="template">一张可复用的派单</h3>
+  <p>接手的人可能没看过全部聊天。把这次有效的原话、所用版本和一个容易误改的反例放在一起。</p>
+  <div class="cmd">
+    <div class="cmd-bar"><span role="status">派单模板</span><button type="button" hidden>复制模板</button></div>
+    <pre><code>要交的结果    [谁] 在 [什么情况下] 能 [做成什么]
+依据和版本    [原话或样例] [基线] [最新修正替代了哪条旧要求]
+负责人和范围  [谁执笔] 可改 [范围]，保留 [不应变化的行为]
+协作与顺序    先拿到 [谁的什么输入]，完成后交给 [谁]
+验收动作      试 [正常情况]，再试 [容易漏掉的反例]
+交回内容      [成品位置和版号] [检查证据] [没验证的部分]
+需要停下时    遇到 [冲突或授权边界]，回报 [待定的具体问题]</code></pre>
+  </div>
+  <h4>发给手册编辑时，可以这样写</h4>
+  <blockquote>按议程第 3 版改听众手册。三点改圆桌答疑，时间、会场和二维码不变。请一起核对目录、书签和嘉宾索引。手卡由另一位编辑负责。只交预览，附改动页码和仍出现嘉宾姓名的位置，保留他上午的主持署名。</blockquote>
+  <p>最后一句能防止全局替换误删上午的署名。验收时打开上午那一页，就知道编辑有没有守住这条要求。</p>
+  <h4>主办方又改了答疑形式</h4>
+  <p>主办方把圆桌答疑改成观众自由提问。先确认只有形式变了，时段和会场沿用第 3 版。议程负责人给出第 4 版，通知两位编辑更新，并让各自报回采用的版号。入口维护人继续验证旧码。总对话记下生效的决定、已失效的预览、谁还在等谁和下一次验收动作。</p>
+
+  <h3 id="inbox">新需求来了，手里的验收怎么办</h3>
+  <p><strong>新消息默认是补充，原任务继续。</strong>用户可能只是想先记下一个想法。先看清他说的是「安排完」还是「验收完」，把原任务的下一步和新需求的启动条件一起记下。只有用户改口、暂停、取消，或要求确实冲突时，才调整已经开始的工作。</p>
+  <table aria-label="根据用户指定的时点安排新任务">
+    <thead><tr><th scope="col">用户的说法</th><th scope="col">现在怎么做</th><th scope="col">何时接下一步</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">安排完再看这条</th><td>继续分派原任务，保留要收的回报和验收条件。</td><td>原任务都有负责人后就能分析新需求。原来的回报照常收、照常验。</td></tr>
+      <tr><th scope="row">等上一阶段验收完再分析</th><td>只记下新需求原意，继续收件、复核和返修。</td><td>达到原阶段交付条件后，主动接起新需求，开始分析和派单。</td></tr>
+      <tr><th scope="row">刚才那句转写错了</th><td>立即更正受影响的要求，通知相关负责人。</td><td>按更正后的要求复核旧结果，其余工作继续。</td></tr>
+      <tr><th scope="row">这件先停，改做另一件</th><td>通知对应负责人暂停，记下已做和未验的部分。</td><td>按用户指定的优先级切换，留好恢复位置。</td></tr>
+    </tbody>
+  </table>
+  <h4>手卡返修时，主办方说「等这版验完，再看晚宴座次」</h4>
+  <blockquote>
+    <strong>正在做</strong>　议程第 4 版。等手卡编辑交回开场白，由我对照手册再读一遍。<br>
+    <strong>稍后做</strong>　晚宴座次。预览稿交付后开始分析，当前不派给排版。<br>
+    <strong>另行保留</strong>　旧码上线核验仍归入口维护人，等发布获准。
+  </blockquote>
+  <p>手卡交回来，先完成原来的复核，给出本阶段结果。随后直接接起晚宴座次，用户无须再说一遍。进入新阶段后，旧码核验仍要有人跟进。</p>
+
+  <h3 id="review">收到「已完成」，总 Agent 还要验什么</h3>
+  <p>先看每份回报用了哪一版，再照用户的路线把成果连起来试。手册和手卡都写着「三点现场答疑」，单看标题都对。连着读一遍，手册请观众举手，手卡却说「请三位嘉宾上台」。</p>
+  <p>把这句开场白、议程第 4 版和期望的主持动作交回手卡编辑。改好后连同手册里的参与方式一起重读。若双方连谁参加都理解不同，先找议程负责人统一事实，再查所有引用这条事实的稿件。</p>
+  <table aria-label="会务手册的验收交接示例">
+    <thead><tr><th scope="col">交接项</th><th scope="col">这次留下的记录</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">交付版本</th><td>手册与手卡均采用议程第 4 版，交付预览稿。</td></tr>
+      <tr><th scope="row">已验证</th><td>对照了三点议程、索引和口播，上午署名仍在。</td></tr>
+      <tr><th scope="row">已修正</th><td>手卡残留的圆桌邀请语已删除，两份稿件都请观众举手提问。</td></tr>
+      <tr><th scope="row">未验证</th><td>尚未获准发布，公开地址仍指向旧稿。</td></tr>
+      <tr><th scope="row">后续负责人</th><td>发布获准后由入口维护人扫旧码，总 Agent 核对落地页。</td></tr>
+    </tbody>
+  </table>
+  <h4>换成软件问题，导出一次却多了两份报告</h4>
+  <p>先查这两行对应几个任务编号。同一编号显示两次，先查列表。出现两个编号，沿提交记录追查第二次请求从哪里来。两位负责人可以同时读日志，查清前先别各自加一道去重。</p>
+  <p>修完再反过来试一次。<strong>用户有意导出两次，应该拿到两份结果。</strong>这和手册里要保留的上午署名一样，都是派单时就能写清楚的反例。</p>
+  <div class="back"><a href="#template">↑ 取用派单模板</a><a href="#frostleaf">继续读《霜叶》游戏篇 ↓</a></div>
+</section>
+
+<section aria-labelledby="frostleaf-title">
+  <div class="part-head" id="frostleaf"><small>02 · 游戏篇</small><h2 id="frostleaf-title">《霜叶》的对话分工与试玩验收</h2></div>
+  <p>《霜叶》这轮协作有一条明确约定。总对话听试玩反馈、确定范围、指派负责人和验收，游戏代码交给各条开发对话修改。玩家说「看起来不对」时，先从反馈里找出入口、站位和按键，再决定交给谁。</p>
+  <p>接手时先读三条老对话的交接，再对照重制进度、角色与静物的基线记录。「游戏机制迭代」管碰撞、移动、镜头和场景绘制，「人物素材」管角色动作、序列帧和白边，「静物素材」管门、木材和道具的不同状态。</p>
+  <p>正式开局沿用原型的标题、生命与武器显示、Tab 背包和地图。原型入口 <code>index.html</code> 继续保留，新旅程另有 <code>first-night.html</code>。接下来的版本号和验收结果都对应当时的项目记录。</p>
+
+  <h3>同一轮发现的标题和瞄准问题，分别交给谁</h3>
+  <p><strong>标题菜单交给 UI 负责人。</strong>玩家希望鼠标滑过首项时有反馈，后来又给了字体扭曲的参考。试作把整行移走，标题和底栏也偏离了指定版本。团队用 <code>b9eaea1</code> 保存回退前状态，再以 <code>783a86b</code> 恢复共享标题与首项高亮。再派类似任务时，附上认可的画面，圈清只允许改哪个状态。</p>
+  <p><strong>换枪就进入瞄准，交给射击负责人。</strong>对照 <code>765b0c3</code> 和 <code>f376dff</code> 的持枪交互记录，把每次按键和预期结果分开验。</p>
+  <ol>
+    <li>换枪，准星不出现。</li>
+    <li>点右键进入瞄准，松开仍收束，再点一次退出。</li>
+    <li>在未瞄准时直接点左键，首发朝鼠标方向打出，随后保持瞄准。</li>
+  </ol>
+
+  <h3 id="first-night">一段很长的口述，先派哪一句</h3>
+  <p>玩家从空手讲到橡棍，又回到拳头，接着聊枪械、陷阱、体温和饥饿。到最后才说清这一轮的终点，<strong>收集物资、设定第一个家、度过第一个晚上。</strong>按这个终点整理口述，就能决定眼下交给谁。</p>
+  <ul>
+    <li><strong>开局空手，拳头兜底。</strong>交给装备负责人。先前犹豫过的橡棍不再单开任务。</li>
+    <li><strong>先做 5 × 5 雪原。</strong>雪原负责人保留一个通向旧村庄的固定出口，区域不用铺满，原型继续保留。</li>
+    <li><strong>购买安家权限、按难度限制存档。</strong>这些设想交给游戏设计谱系记录，当前试玩保留直接安家与存档的路径。</li>
+  </ul>
+  <p>集成对话先列出共享状态。离开教程时身上有什么，进入雪原后生在哪里，哪间屋能设家，过夜读档能否继续？各方补上缺少的字段或调用，再由集成对话更新约定。比如教程出口只认「雪原出生点」，具体坐标由雪原负责人定，教程就能先做下去。</p>
+  <h4>从设备存档改到随时存档</h4>
+  <p>安排小屋、衣物提醒和脚步声时，用户又提出随时存档，特别说「安排完当前任务，再进行分析和安排」。按<a href="#inbox">追加需求的时点</a>，先给原来的工作逐项定好负责人和验收要求。派完后，原负责人继续做，集成、界面和关卡三方分别接手写档条件、选槽入口和场景提示。</p>
+  <p>这轮变化记在 <code>886f2a8</code>。再遇到「仅设备存档」的旧交接，先查它适用的版本。</p>
+
+  <h3 id="roles">按试玩问题找原对话</h3>
+  <p>把附图、入口和复现动作一起送回原负责人。下表列出项目实际用过的对话，以及一条反馈牵涉多方时各自处理的部分。</p>
+  <table class="route" aria-label="《霜叶》试玩反馈与对话职责">
+    <thead><tr><th scope="col">试玩问题</th><th scope="col">先找哪条对话</th><th scope="col">各自负责什么</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">首夜目标不清</th><td>游戏设计谱系、章节与任务</td><td>前者区分已实现和设想，后者定任务目标、触发及完成条件。</td></tr>
+      <tr><th scope="row">哪间屋能住</th><td>雪原节点与庇护所</td><td>雪原连通、固定出口、入屋和安家条件。</td></tr>
+      <tr><th scope="row">读档物品丢失</th><td>第一夜集成与存档</td><td>跨场景状态、背包、保存和恢复。</td></tr>
+      <tr><th scope="row">冻得太快</th><td>体温饥饿与取暖</td><td>环境与穿戴怎样影响角色。</td></tr>
+      <tr><th scope="row">换枪手感变了</th><td>第一夜装备与射击</td><td>持枪、输入、射击和弹药规则。</td></tr>
+      <tr><th scope="row">卡住或挡错人</th><td>游戏机制迭代</td><td>运动、碰撞、遮挡和共用绘制顺序。</td></tr>
+      <tr><th scope="row">道具像贴图</th><td>静物素材、第一夜场景与机关美术</td><td>前者交贴图和状态，后者管比例、落脚点与机关表现。</td></tr>
+      <tr><th scope="row">动作有白边</th><td>人物素材</td><td>角色动作、序列帧和边缘清理。</td></tr>
+      <tr><th scope="row">敌人种类少</th><td>北境新怪物</td><td>怪物设计、形态与素材。</td></tr>
+      <tr><th scope="row">背包难认</th><td>游戏 UI · 背包与交互</td><td>共享标题、背包、物品提示与交互。</td></tr>
+      <tr><th scope="row">按键和声音</th><td>游戏设置、音效重置</td><td>前者管标题及暂停菜单的设置，后者管声音素材和反馈。</td></tr>
+      <tr><th scope="row">需要试玩复核</th><td>本地试玩与测试服务、浏览器统一调度与验收</td><td>前者维护入口，后者按项目约定排队验收。</td></tr>
+    </tbody>
+  </table>
+  <h4>谁负责一件防寒衣</h4>
+  <p>集成对话维护两个值。<code>hasCoat</code> 表示拥有，背包据此列出衣物。<code>coat</code> 表示穿着，体温计算读这个值。拾取时游戏会自动穿上，所以只试拾取很难发现两者混用。</p>
+  <p>请负责人再试一条路线。捡起防寒衣，脱下，保存，再读档。衣服应留在背包里，角色仍然没穿。再穿回去，确认保暖效果随穿脱变化。</p>
+
+  <h3 id="timber">伐木场为什么要找四位负责人</h3>
+  <p>玩家发来两张图。人物像踩在一张大原木贴图上，经过闸门时近处门柱又跑到身后。玩家还希望有一堆小木头能劈开取柴。先逐项写出玩家要做的动作，再拆成四份交付。</p>
+  <table aria-label="伐木场与闸门的四份交付">
+    <thead><tr><th scope="col">负责人</th><th scope="col">具体交付</th><th scope="col">怎么验</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">第一夜集成与存档</th><td>大原木挡路，小木堆能劈，掉落和拾取能保存。</td><td>从侧面撞、从前面绕。在砍一半、掉落未捡、捡完时分别读档。</td></tr>
+      <tr><th scope="row">静物素材</th><td>给小原木加砍痕，保留捆柴的外形。</td><td>不看提示，能辨认哪堆能砍、哪捆能拿。</td></tr>
+      <tr><th scope="row">第一夜场景与机关美术</th><td>木堆落脚、受击、裂开与可拾取的表现。</td><td>同机位看前后站位，再看挥斧到拾取的连续画面。</td></tr>
+      <tr><th scope="row">游戏机制迭代</th><td>做可复用的前后遮挡，接入 A-01 闸门。</td><td>走、跳、开火和换弹时，分别检查人物、枪焰和进度环。</td></tr>
+    </tbody>
+  </table>
+  <p>先约定物件位置、状态和贴图脚点。素材和逻辑可并行，场景负责人拿到尺寸和状态后接表现。两人都要改 <code>scenery.ts</code>，就划清共用绘制层和木堆调用点。碰到同一个函数，只留一位执笔人，另一方给接口要求和验收样例。</p>
+  <p>玩家定下大堆挡路、小堆能砍、有柴可拿。这一版采用两次有效斧击、掉一捆柴、交互后增加两份木材。把这些数量单独记作团队试调值，方便以后调平衡。</p>
+  <p>交回后请临时评审分别查路线、绘制顺序和离线画面。额外试空手能否误砍、子弹能否隔空劈柴、读档能否重复领柴。伐木场与闸门测试复核后，由集成负责人按授权只收本轮 16 个文件，保存为 <code>e354280</code>。</p>
+
+  <h3 id="gate">闸门能挡住人，为什么还要退回</h3>
+  <p>第一次复核，近柱已经盖住角色。把角色移到电机旁换弹，进度环也被吞掉了。换个站位向右开火，枪焰又穿到柱子前。把这两处站位连同应当保留的射击行为交回机制负责人。</p>
+  <blockquote>在 A-01 的 <code>(1009, 512)</code> 换弹，白环要完整可见。再从 <code>(975, 577)</code> 向右开火，枪焰遇近柱应被挡住。别改射击输入。离开闸门，再查一次普通场景里的换弹环。请交回这两处的同机位对照。</blockquote>
+  <figure class="demo">
+    <a href="assets/guides/agent-dispatch/gate.png" target="_blank" rel="noopener" aria-label="打开 A-01 闸门离线对照原图">
+      <img loading="lazy" width="1172" height="929" src="assets/guides/agent-dispatch/gate.png" alt="A-01 闸门前后两个站位。右上枪焰在近柱边缘被挡住，右下角色被立柱遮住，白色换弹环仍在电机前方。">
+    </a>
+    <figcaption><strong>图 1 · A-01 闸门，离线合成，非实机截图。</strong>左列是旧版，右列是修正后。上排看枪焰是否越过近柱，下排看换弹环是否完整可读。中途挡住进度环的试作版未列入图中。</figcaption>
+  </figure>
+  <p>这次验收留下了一条可复用的绘制规则。近柱遮住身体和战斗特效，玩家判断进度所需的换弹环始终可见。机制负责人把它记进了场景遮挡说明。</p>
+
+  <h3 id="woods">换到树林，为什么只留一位执笔人</h3>
+  <p>沿用闸门的分层后，树林要验证的是角色能自由穿过灌木。走到后面，枝叶遮住下半身，走到前面就露出来。机制对话负责实现，场景美术只读看构图，临时评审独立复核。试点沿用旧贴图，先放三簇灌木，每簇一高一低。</p>
+  <figure class="demo">
+    <a href="assets/guides/agent-dispatch/woods.png" target="_blank" rel="noopener" aria-label="打开树林三处灌木离线对照原图">
+      <img loading="lazy" width="1156" height="1304" src="assets/guides/agent-dispatch/woods.png" alt="树林西、中、东三处灌木。每列从上到下依次是空景、角色在后方、两株之间和前方，角色头部始终可见。">
+    </a>
+    <figcaption><strong>图 2 · 树林灌木，离线合成，非实机截图。</strong>从左到右是西、中、东三处。沿右列从空景往下看，角色下半区被遮住的比例约为 51%、15%、0%。数字只描述这三个站位，验收看遮挡变化和头部可见性。</figcaption>
+  </figure>
+  <p>场景美术提过五丛方案。三簇已经能试出前后变化，复核时发现东、西两侧的轮廓太像，东侧低株又挤在雪边。于是只把东侧两株的横向间距从 15 调到 27 个世界单位，往泥路里收。</p>
+  <p>这次只改东侧，复核仍要走完原路线，确认三处木柴都能拾取、旧屋仍能进入。交接里写明为何保留三簇，下一位接手的人就知道五丛方案已讨论过，无须再补两丛。</p>
+
+  <h3 id="handoff">交接时，哪些已经验证，哪些还要实机确认</h3>
+  <table aria-label="树林试点当时的交接记录">
+    <thead><tr><th scope="col">当时的状态</th><th scope="col">写回交接的内容</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">已保存</th><td><code>e354280</code> 包含伐木场和闸门，作为树林试点的对照版本。</td></tr>
+      <tr><th scope="row">已试作</th><td>三簇灌木只做遮挡，不增加碰撞、交互或掉落。原文记录时尚未提交。</td></tr>
+      <tr><th scope="row">已离线复核</th><td>树林测试做了 36 次穿行模拟，另查起跳、读档、拾柴和进屋。</td></tr>
+      <tr><th scope="row">仍待实机</th><td>两图由项目绘制指令和贴图离线合成。实际光照、天气和连续移动的观感仍需实机确认。</td></tr>
+    </tbody>
+  </table>
+  <p>项目把本地试玩服务与浏览器分开管理。当时本机浏览器暂停，负责人把版本或固定快照、复现路径和通过条件一起入队。由统一调度对话按顺序处理，获准且具备合适的隔离环境才执行。离线结果与实机结果分别记录。</p>
+  <h4>下次有人说「近景有个黑影在看着我」</h4>
+  <p>这是一个假设，游戏里尚未加入这个角色。先问玩家能对它做什么。黑影只随场景移动，就请场景美术用一处近景验证轮廓，机制负责人只读检查遮挡。玩家能绕到它前面，就按脚点排序。它会追人，再请怪物和玩法负责人定义触发条件。牵涉主线时，请章节对话接手。</p>
+  <p>拿到下一条反馈时，先写下玩家要完成的动作，再到<a href="#roles">分工表</a>找负责人，把复现路线和必须保留的行为填进<a href="#template">派单模板</a>。</p>
+  <div class="back"><a href="#top">↑ 返回页首</a><a href="#general">通用篇</a><a href="#inbox">验收中追加需求</a></div>
+</section>
+</div>
+</article></main>
+<script>
+if (matchMedia('(max-width:900px)').matches) document.querySelector('aside details').open = false;
+
+const copy = document.querySelector('.cmd button');
+const template = document.querySelector('.cmd code');
+const feedback = document.querySelector('.cmd [role="status"]');
+const label = feedback.textContent;
+let timer;
+copy.hidden = false;
+copy.onclick = async () => {
+  clearTimeout(timer);
+  feedback.textContent = label;
+  try {
+    await navigator.clipboard.writeText(template.textContent);
+    feedback.textContent = '已复制派单模板';
+    timer = setTimeout(() => { feedback.textContent = label }, 2500);
+  } catch {
+    const selection = getSelection();
+    if (selection) {
+      const range = document.createRange();
+      range.selectNodeContents(template);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    feedback.textContent = selection && selection.toString() === template.textContent
+      ? '无法自动复制，已选中模板，请手动复制。'
+      : '无法自动复制，请选中模板后手动复制。';
+  }
+};
+</script>
+</body></html>
