@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>总 Agent 如何分发任务并验收成果 · 本地 AI 实践笔记</title>
-<meta name="description" content="用会务手册和《霜叶》试玩案例，练习选负责人、写派单、接住追加需求和复核交付。附可复制的派单模板、对话分工表与两组离线画面对照。">
+<title>总 Agent 如何分工、开对话和验收 · 本地 AI 实践笔记</title>
+<meta name="description" content="总 Agent 用五步在当前项目分工、开对话、收回执和验收。附两段可复制提示词及《霜叶》实际分工与返修案例。">
 <style>
 *{box-sizing:border-box}html{scroll-padding-top:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 header{background:#fbfaf6f7;position:sticky;top:0;z-index:10;border-bottom:1px solid #dadfd9;backdrop-filter:blur(8px)}
@@ -61,12 +61,29 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <main><article>
 <div class="intro">
   <div class="crumb"><a href="index.html">首页</a> / <span>Agent 协作</span></div>
-  <h1>总 Agent 如何分发任务并验收成果</h1>
-  <p class="desc">如果每位负责人都说做完了，用户拿到的东西还可能在哪里出错？沿着用户实际要走的路线，找出交接点，约定各方用哪一版，最后由总 Agent 把成果连起来验一遍。</p>
+  <h1>总 Agent 如何分工、开对话和验收</h1>
+  <p class="desc">接到跨职责的任务，把当前对话留给总 Agent 做调度和验收，实际执行交给当前项目里的多条负责人对话。</p>
+  <p><strong>定交付 → 按成果拆分 → 在本项目开对话 → 派工收回报 → 合起来验收</strong></p>
+  <h2 id="start">给总 Agent 的启动提示词</h2>
+  <div class="cmd">
+    <div class="cmd-bar"><span role="status">启动提示词</span><button type="button" aria-label="复制启动提示词" hidden>复制提示词</button></div>
+    <pre><code>你在本对话做总 Agent，负责调度和验收，执行交给负责人。我授权你仅为本任务在当前项目新建或复用多条负责人对话，并向这些对话派工、跟进、退修。不含发布。
+
+[任务 / 交付物 / 验收标准 / 版本或参考 / 禁改项]（已说明的沿用）
+
+现在按可独立验收的成果和依赖分工。先找原对话，缺一位开一条，写清范围、禁改项和交接顺序。
+
+让负责人在各自对话接单时确认范围，样本可用即报位置，遇阻或要求变化即报问题，完工及返修后报位置、版本、证据和未验项。
+
+按 ID 和轮次主动等候、读回执、追问。向我简报「职责｜对话名或标识｜是否接单｜下一步或在等谁」后继续跟进。
+
+追加需求默认不打断原任务。缺工具或权限就说明，先做能做的。按同一版合起来验收，问题退回原对话，复验后交付。</code></pre>
+  </div>
   <div class="jumps">
-    <a href="#general">通用篇</a>
-    <a class="primary" href="#template">派单模板</a>
-    <a href="#inbox">追加需求</a>
+    <a href="#general">五步分工</a>
+    <a href="#owners">开负责人对话</a>
+    <a class="primary" href="#template">派工提示词</a>
+    <a href="#reports">收回执</a>
     <a href="#frostleaf">《霜叶》游戏篇</a>
   </div>
 </div>
@@ -75,9 +92,11 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
     <summary>本篇目录</summary>
     <div class="toc-groups">
       <div>
-        <a class="toc-part" href="#general">01 · 通用篇</a>
-        <a href="#owners">选负责人和安排顺序</a>
-        <a href="#template">派单模板与示例</a>
+        <a href="#start">给总 Agent 的启动提示词</a>
+        <a class="toc-part" href="#general">01 · 通用篇 · 五步分工</a>
+        <a href="#owners">在当前项目开对话</a>
+        <a href="#template">给负责人的派工提示词</a>
+        <a href="#reports">约定回报和收件</a>
         <a href="#inbox">中途收到新需求</a>
         <a href="#review">验收、返修和交接</a>
       </div>
@@ -96,101 +115,58 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 </aside>
 <div class="chapters">
 <section aria-labelledby="general-title">
-  <div class="part-head" id="general"><small>01 · 通用篇</small><h2 id="general-title">从一份会务手册开始</h2></div>
-  <p>假设一位嘉宾取消了下午的演讲。主办方要把三点改成现场圆桌答疑，时间和会场不变。听众手册、主持人手卡都得改，印在胸牌上的二维码还得能用。<strong>今天只交预览，暂不发布。</strong></p>
-  <p>先替参会者走一遍。他从胸牌扫码，翻到议程，按索引找嘉宾，最后听见主持人报幕。即使议程已经改对，索引里的旧名字仍会把他引向一场取消的演讲。</p>
-  <table class="route" aria-label="会务手册的验收路线">
-    <thead><tr><th scope="col">验收时要问什么</th><th scope="col">谁负责</th><th scope="col">交回什么</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">三点办什么活动</th><td>议程负责人</td><td>带时段、会场和版号的议程</td></tr>
-      <tr><th scope="row">听众和主持人各看什么</th><td>手册编辑、手卡编辑</td><td>按同一版议程制作的两份预览</td></tr>
-      <tr><th scope="row">印好的码还能用吗</th><td>入口维护人</td><td>旧码指向、预览映射和发布后待查项</td></tr>
-      <tr><th scope="row">两边说法一致吗</th><td>总 Agent</td><td>从扫码到报幕的核对记录</td></tr>
-    </tbody>
-  </table>
-  <p>开工前读上一份交接，核对用户最近的修正、原稿版本、已有改动和交付权限。用户要求先保存版本时，保存并核对后再让各方写入。本例先解码、查指向，在预览里验证替换方案。公开地址留到获准发布后再验。</p>
-
-  <h3 id="owners">谁要长期负责，谁只查一次</h3>
+  <div class="part-head" id="general"><small>01 · 通用篇</small><h2 id="general-title">总 Agent 通常分五步做</h2></div>
+  <p>改会务材料，用一条总对话带三条负责人对话。议程统一事实，听众手册和主持人手卡就能分头写、单独改。</p>
+  <ol>
+    <li><strong>定交付和版本。</strong> 按议程第 3 版把三点演讲改成观众提问，保留旧二维码，只交两份预览，不发布。</li>
+    <li><strong>按成果和依赖拆分。</strong> 议程负责人先交三点这行样本，两位编辑据此写手册和手卡。</li>
+    <li><strong>在当前项目开对话。</strong> 复用议程对话，分别新开缺少的手册和手卡对话。</li>
+    <li><strong>派工、收回报。</strong> 让编辑先找旧演讲的引用，样本一到就转给两边，确认采用同一版。</li>
+    <li><strong>合起来验收。</strong> 对照手册读报幕，发现说法不一致就退回原负责人，修完再对读。</li>
+  </ol>
+  <h3 id="owners">在当前项目开几条对话，怎么开</h3>
+  <p><strong>用户已明确要求开对话和派工，就直接做。</strong> 只给文章链接不代表授权。要让总 Agent 现在执行，请发送<a href="#start">启动提示词</a>。</p>
   <ul>
-    <li><strong>有原负责人就回原对话。</strong>补充需求、追查回归时，带上前一版和出现差异的位置。小改动由原负责人验证后直接交回。</li>
-    <li><strong>反复要做的决定交给长期对话。</strong>一类问题有独立交付物，又缺人维护时，指定负责人保存依据、接口约定和历次决定。</li>
-    <li><strong>有明确终点的检查交给临时子 Agent。</strong>请一位没参与编辑的人只读核对旧稿与指定版预览，专查索引、书签、主持人开场白。问题交原负责人修，复核结论写回交接，临时对话到此结束。</li>
+    <li><strong>按成果定数量。</strong> 能独立验收、以后还要单独返修的成果，各用一条长期对话。同一人维护的小改合到原对话。临时子 Agent 可做一次检查，不能代替负责人对话。</li>
+    <li><strong>先找再开。</strong> 查当前项目的对话和最近交接，缺一位开一条。核对项目归属，逐条发<a href="#template">派工提示词</a>，约好<a href="#reports">怎么回报</a>。开不了就列出缺口，先做能做的。</li>
+    <li><strong>共享文件只留一人写。</strong> 其他人交差异。先定共同输入，再分头做，等样本时先做独立部分。</li>
   </ul>
-  <h4>哪几件事能同时做</h4>
-  <p>想象两边都已经交稿，能直接合起来吗？还需要猜对方的决定时，先约定共同输入，或让一方先交样本。</p>
-  <p>手册和手卡可以同时查找旧名字，入口维护人也能先解码。等三点的议程确定，两位编辑各自改稿。合并印刷稿时只留一位排版负责人执笔，其他人交差异和意见。源文件若仍在改，先定下哪些改动算进本版。</p>
-  <p>共享设备、独占账号或唯一的预览环境也指定一位负责人。各方交检查清单，由他按顺序安排，能一起查的合在一次操作里。排队时先做不依赖该资源的检查。</p>
+  <details><summary>在 Codex 里怎样查、开、发、收</summary>
+  <ol>
+    <li>用 <code>list_projects</code> 确认项目，对照 <code>list_threads</code> 返回的 <code>projectId</code> 和工作目录找本地对话，用 <code>read_thread</code> 读交接。</li>
+    <li>用 <code>create_thread</code> 指定目标 <code>projectId</code>，首条消息派工。按需用 <code>move_thread_to_sidebar_section</code> 整理侧栏，分组不决定项目归属。</li>
+    <li>用 <code>send_message_to_thread</code> 续派、退修或定向回报。创建和跨对话发送都须在用户明确许可内，其他对话不能代为授权。</li>
+    <li>记下 <code>threadId</code>、<code>hostId</code> 和轮次。用 <code>wait_threads</code> 等待，再用 <code>read_thread</code> 核对本轮回执。超时查状态，不能算完成。</li>
+  </ol>
+  </details>
 
-  <h3 id="template">一张可复用的派单</h3>
-  <p>接手的人可能没看过全部聊天。把这次有效的原话、所用版本和一个容易误改的反例放在一起。</p>
+  <h3 id="template">发给每位负责人的派工提示词</h3>
+  <p>填好方括号，删掉不适用的上下游要求和回报方式再发。</p>
   <div class="cmd">
-    <div class="cmd-bar"><span role="status">派单模板</span><button type="button" hidden>复制模板</button></div>
-    <pre><code>要交的结果    [谁] 在 [什么情况下] 能 [做成什么]
-依据和版本    [原话或样例] [基线] [最新修正替代了哪条旧要求]
-负责人和范围  [谁执笔] 可改 [范围]，保留 [不应变化的行为]
-协作与顺序    先拿到 [谁的什么输入]，完成后交给 [谁]
-验收动作      试 [正常情况]，再试 [容易漏掉的反例]
-交回内容      [成品位置和版号] [检查证据] [没验证的部分]
-需要停下时    遇到 [冲突或授权边界]，回报 [待定的具体问题]</code></pre>
+    <div class="cmd-bar"><span role="status">派工提示词</span><button type="button" aria-label="复制派工提示词" hidden>复制提示词</button></div>
+    <pre><code>你负责[职责]，第[轮次]轮按[版本和要求]交[成果及位置]。只改[范围]，保留[行为]，禁止[操作]。共享文件只由[负责人]写。
+
+先做独立部分，等我确认[上游样本]再合入。先交[样本]，由我转给[下游]。自查[正常情况]和[反例]。
+
+在本对话写回执，带上职责、轮次和版本，我按 ID 读取。仅当工具可用且用户明确授权你主动回报时，才改发到[总对话 ID]。
+
+接单即确认范围。样本可用即报位置和接手人。遇阻或要求变化即报影响和待定问题，只停相关部分。完工及返修后报成果位置、改动、检查证据、未验项及原因，由我合起来验收。</code></pre>
   </div>
-  <h4>发给手册编辑时，可以这样写</h4>
-  <blockquote>按议程第 3 版改听众手册。三点改圆桌答疑，时间、会场和二维码不变。请一起核对目录、书签和嘉宾索引。手卡由另一位编辑负责。只交预览，附改动页码和仍出现嘉宾姓名的位置，保留他上午的主持署名。</blockquote>
-  <p>最后一句能防止全局替换误删上午的署名。验收时打开上午那一页，就知道编辑有没有守住这条要求。</p>
-  <h4>主办方又改了答疑形式</h4>
-  <p>主办方把圆桌答疑改成观众自由提问。先确认只有形式变了，时段和会场沿用第 3 版。议程负责人给出第 4 版，通知两位编辑更新，并让各自报回采用的版号。入口维护人继续验证旧码。总对话记下生效的决定、已失效的预览、谁还在等谁和下一次验收动作。</p>
-
-  <h3 id="inbox">新需求来了，手里的验收怎么办</h3>
-  <p><strong>新消息默认是补充，原任务继续。</strong>用户可能只是想先记下一个想法。先看清他说的是「安排完」还是「验收完」，把原任务的下一步和新需求的启动条件一起记下。只有用户改口、暂停、取消，或要求确实冲突时，才调整已经开始的工作。</p>
-  <table aria-label="根据用户指定的时点安排新任务">
-    <thead><tr><th scope="col">用户的说法</th><th scope="col">现在怎么做</th><th scope="col">何时接下一步</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">安排完再看这条</th><td>继续分派原任务，保留要收的回报和验收条件。</td><td>原任务都有负责人后就能分析新需求。原来的回报照常收、照常验。</td></tr>
-      <tr><th scope="row">等上一阶段验收完再分析</th><td>只记下新需求原意，继续收件、复核和返修。</td><td>达到原阶段交付条件后，主动接起新需求，开始分析和派单。</td></tr>
-      <tr><th scope="row">刚才那句转写错了</th><td>立即更正受影响的要求，通知相关负责人。</td><td>按更正后的要求复核旧结果，其余工作继续。</td></tr>
-      <tr><th scope="row">这件先停，改做另一件</th><td>通知对应负责人暂停，记下已做和未验的部分。</td><td>按用户指定的优先级切换，留好恢复位置。</td></tr>
-    </tbody>
-  </table>
-  <h4>手卡返修时，主办方说「等这版验完，再看晚宴座次」</h4>
-  <blockquote>
-    <strong>正在做</strong>　议程第 4 版。等手卡编辑交回开场白，由我对照手册再读一遍。<br>
-    <strong>稍后做</strong>　晚宴座次。预览稿交付后开始分析，当前不派给排版。<br>
-    <strong>另行保留</strong>　旧码上线核验仍归入口维护人，等发布获准。
-  </blockquote>
-  <p>手卡交回来，先完成原来的复核，给出本阶段结果。随后直接接起晚宴座次，用户无须再说一遍。进入新阶段后，旧码核验仍要有人跟进。</p>
-
-  <h3 id="review">收到「已完成」，总 Agent 还要验什么</h3>
-  <p>先看每份回报用了哪一版，再照用户的路线把成果连起来试。手册和手卡都写着「三点现场答疑」，单看标题都对。连着读一遍，手册请观众举手，手卡却说「请三位嘉宾上台」。</p>
-  <p>把这句开场白、议程第 4 版和期望的主持动作交回手卡编辑。改好后连同手册里的参与方式一起重读。若双方连谁参加都理解不同，先找议程负责人统一事实，再查所有引用这条事实的稿件。</p>
-  <table aria-label="会务手册的验收交接示例">
-    <thead><tr><th scope="col">交接项</th><th scope="col">这次留下的记录</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">交付版本</th><td>手册与手卡均采用议程第 4 版，交付预览稿。</td></tr>
-      <tr><th scope="row">已验证</th><td>对照了三点议程、索引和口播，上午署名仍在。</td></tr>
-      <tr><th scope="row">已修正</th><td>手卡残留的圆桌邀请语已删除，两份稿件都请观众举手提问。</td></tr>
-      <tr><th scope="row">未验证</th><td>尚未获准发布，公开地址仍指向旧稿。</td></tr>
-      <tr><th scope="row">后续负责人</th><td>发布获准后由入口维护人扫旧码，总 Agent 核对落地页。</td></tr>
-    </tbody>
-  </table>
-  <h4>换成软件问题，导出一次却多了两份报告</h4>
-  <p>先查这两行对应几个任务编号。同一编号显示两次，先查列表。出现两个编号，沿提交记录追查第二次请求从哪里来。两位负责人可以同时读日志，查清前先别各自加一道去重。</p>
-  <p>修完再反过来试一次。<strong>用户有意导出两次，应该拿到两份结果。</strong>这和手册里要保留的上午署名一样，都是派单时就能写清楚的反例。</p>
-  <div class="back"><a href="#template">↑ 取用派单模板</a><a href="#frostleaf">继续读《霜叶》游戏篇 ↓</a></div>
+  <h3 id="reports">负责人何时回报，总 Agent 怎么收</h3>
+  <p><strong>已发出 → 已接单 → 有产出 → 验收通过。</strong> 总 Agent 按 ID 主动读本轮回执，没接单就查是否送达、缺什么输入。遇阻先补材料或找人定夺。只说「做完了」就追问版本、位置和检查证据。</p>
+  <blockquote>议程组第 2 轮，第 3 版第 6 行定了，三点改为「观众举手提问」。手册和手卡可以开改了，我继续核对其他时段。</blockquote>
+  <p>样本能用就回报，不等整份议程完工。总 Agent 核对第 6 行，转给两位编辑，确认都已收到。</p>
+  <h3 id="inbox">收到追加需求，先看用户让你等到哪一步</h3>
+  <p><strong>新消息默认追加，原任务继续。</strong> 只有明确改口、暂停、取消或要求冲突时才调整，通知受影响的人，记下停在哪一步。</p>
+  <p>「安排完再看」就派完再分析。「这版验完再看」就先记下需求，等返修和复验结束后主动接着做。</p>
+  <h3 id="review">同一版怎么验，哪里错就退给谁</h3>
+  <p>手册写「举手提问」，手卡却请嘉宾上台。把两处原句和议程第 3 版退给手卡编辑，改完再对读。若议程有误，先更正，再让两边按新版复查。</p>
+  <p>交付两份预览时列明依据、检查结果和未验项。尚未发布，旧二维码的线上落地页留到获准发布后再验。</p>
 </section>
 
 <section aria-labelledby="frostleaf-title">
   <div class="part-head" id="frostleaf"><small>02 · 游戏篇</small><h2 id="frostleaf-title">《霜叶》的对话分工与试玩验收</h2></div>
-  <p>《霜叶》这轮协作有一条明确约定。总对话听试玩反馈、确定范围、指派负责人和验收，游戏代码交给各条开发对话修改。玩家说「看起来不对」时，先从反馈里找出入口、站位和按键，再决定交给谁。</p>
-  <p>接手时先读三条老对话的交接，再对照重制进度、角色与静物的基线记录。「游戏机制迭代」管碰撞、移动、镜头和场景绘制，「人物素材」管角色动作、序列帧和白边，「静物素材」管门、木材和道具的不同状态。</p>
-  <p>正式开局沿用原型的标题、生命与武器显示、Tab 背包和地图。原型入口 <code>index.html</code> 继续保留，新旅程另有 <code>first-night.html</code>。接下来的版本号和验收结果都对应当时的项目记录。</p>
-
-  <h3>同一轮发现的标题和瞄准问题，分别交给谁</h3>
-  <p><strong>标题菜单交给 UI 负责人。</strong>玩家希望鼠标滑过首项时有反馈，后来又给了字体扭曲的参考。试作把整行移走，标题和底栏也偏离了指定版本。团队用 <code>b9eaea1</code> 保存回退前状态，再以 <code>783a86b</code> 恢复共享标题与首项高亮。再派类似任务时，附上认可的画面，圈清只允许改哪个状态。</p>
-  <p><strong>换枪就进入瞄准，交给射击负责人。</strong>对照 <code>765b0c3</code> 和 <code>f376dff</code> 的持枪交互记录，把每次按键和预期结果分开验。</p>
-  <ol>
-    <li>换枪，准星不出现。</li>
-    <li>点右键进入瞄准，松开仍收束，再点一次退出。</li>
-    <li>在未瞄准时直接点左键，首发朝鼠标方向打出，随后保持瞄准。</li>
-  </ol>
+  <p>《霜叶》的总对话收试玩反馈、派工和验收，各开发对话改代码。想找负责人，查<a href="#roles">分工表</a>。想看同一处该派几个人，对照<a href="#timber">伐木场</a>和<a href="#woods">树林</a>。看返修证据，直接翻到<a href="#gate">闸门对照图</a>。版本和验收结果均对应当时的项目记录。</p>
 
   <h3 id="first-night">一段很长的口述，先派哪一句</h3>
   <p>玩家从空手讲到橡棍，又回到拳头，接着聊枪械、陷阱、体温和饥饿。到最后才说清这一轮的终点，<strong>收集物资、设定第一个家、度过第一个晚上。</strong>按这个终点整理口述，就能决定眼下交给谁。</p>
@@ -275,9 +251,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
     </tbody>
   </table>
   <p>项目把本地试玩服务与浏览器分开管理。当时本机浏览器暂停，负责人把版本或固定快照、复现路径和通过条件一起入队。由统一调度对话按顺序处理，获准且具备合适的隔离环境才执行。离线结果与实机结果分别记录。</p>
-  <h4>下次有人说「近景有个黑影在看着我」</h4>
-  <p>这是一个假设，游戏里尚未加入这个角色。先问玩家能对它做什么。黑影只随场景移动，就请场景美术用一处近景验证轮廓，机制负责人只读检查遮挡。玩家能绕到它前面，就按脚点排序。它会追人，再请怪物和玩法负责人定义触发条件。牵涉主线时，请章节对话接手。</p>
-  <p>拿到下一条反馈时，先写下玩家要完成的动作，再到<a href="#roles">分工表</a>找负责人，把复现路线和必须保留的行为填进<a href="#template">派单模板</a>。</p>
+  <p>拿到下一条反馈时，先写下玩家要完成的动作，再到<a href="#roles">分工表</a>找负责人，把复现路线和必须保留的行为填进<a href="#template">派工提示词</a>。</p>
   <div class="back"><a href="#top">↑ 返回页首</a><a href="#general">通用篇</a><a href="#inbox">验收中追加需求</a></div>
 </section>
 </div>
@@ -285,31 +259,37 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <script>
 if (matchMedia('(max-width:900px)').matches) document.querySelector('aside details').open = false;
 
-const copy = document.querySelector('.cmd button');
-const template = document.querySelector('.cmd code');
-const feedback = document.querySelector('.cmd [role="status"]');
-const label = feedback.textContent;
-let timer;
-copy.hidden = false;
-copy.onclick = async () => {
-  clearTimeout(timer);
-  feedback.textContent = label;
-  try {
-    await navigator.clipboard.writeText(template.textContent);
-    feedback.textContent = '已复制派单模板';
-    timer = setTimeout(() => { feedback.textContent = label }, 2500);
-  } catch {
-    const selection = getSelection();
-    if (selection) {
-      const range = document.createRange();
-      range.selectNodeContents(template);
-      selection.removeAllRanges();
-      selection.addRange(range);
+for (const block of document.querySelectorAll('.cmd')) {
+  const copy = block.querySelector('button');
+  const template = block.querySelector('code');
+  const feedback = block.querySelector('[role="status"]');
+  const label = feedback.textContent;
+  let timer;
+  copy.hidden = false;
+  copy.onclick = async () => {
+    clearTimeout(timer);
+    feedback.textContent = label;
+    if (copy.getAttribute('aria-busy') === 'true') return;
+    copy.setAttribute('aria-busy', 'true');
+    try {
+      await navigator.clipboard.writeText(template.textContent);
+      feedback.textContent = '已复制' + label;
+      timer = setTimeout(() => { feedback.textContent = label }, 2500);
+    } catch {
+      const selection = getSelection();
+      if (selection) {
+        const range = document.createRange();
+        range.selectNodeContents(template);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      feedback.textContent = selection && selection.toString() === template.textContent
+        ? '无法自动复制，已选中' + label + '，请手动复制。'
+        : '无法自动复制，请选中' + label + '后手动复制。';
+    } finally {
+      copy.removeAttribute('aria-busy');
     }
-    feedback.textContent = selection && selection.toString() === template.textContent
-      ? '无法自动复制，已选中模板，请手动复制。'
-      : '无法自动复制，请选中模板后手动复制。';
-  }
-};
+  };
+}
 </script>
 </body></html>
