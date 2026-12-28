@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>总 Agent 如何分工、开对话和验收 · 本地 AI 实践笔记</title>
-<meta name="description" content="总 Agent 用五步在当前项目分工、开对话、收回执和验收。附两段可复制提示词及《霜叶》实际分工与返修案例。">
+<meta name="description" content="总 Agent 如何保护上一版、在当前项目开对话、安排交接、验收和返修。附两段可复制提示词及《霜叶》实际分工与返修案例。">
 <style>
 *{box-sizing:border-box}html{scroll-padding-top:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
 header{background:#fbfaf6f7;position:sticky;top:0;z-index:10;border-bottom:1px solid #dadfd9;backdrop-filter:blur(8px)}
@@ -62,25 +62,25 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <div class="intro">
   <div class="crumb"><a href="index.html">首页</a> / <span>Agent 协作</span></div>
   <h1>总 Agent 如何分工、开对话和验收</h1>
-  <p class="desc">接到跨职责的任务，把当前对话留给总 Agent 做调度和验收，实际执行交给当前项目里的多条负责人对话。</p>
-  <p><strong>定交付 → 按成果拆分 → 在本项目开对话 → 派工收回报 → 合起来验收</strong></p>
+  <p class="desc">这篇指南写给总 Agent。你在当前对话定目标、分工和验收，在同一项目里复用或新开多条负责人对话。按能单独验收的成果分，方便同时开工，也知道出了问题该找谁。</p>
+  <p><strong>听清需求 → 保存当前版本 → 按职责开对话 → 派工 → 收回报 → 验收和交接</strong></p>
   <h2 id="start">给总 Agent 的启动提示词</h2>
   <div class="cmd">
     <div class="cmd-bar"><span role="status">启动提示词</span><button type="button" aria-label="复制启动提示词" hidden>复制提示词</button></div>
-    <pre><code>你在本对话做总 Agent，负责调度和验收，执行交给负责人。我授权你仅为本任务在当前项目新建或复用多条负责人对话，并向这些对话派工、跟进、退修。不含发布。
+    <pre><code>你在本对话做总 Agent，负责调度和验收。我授权你仅为本任务在当前项目新建或复用多条负责人对话，向这些对话派工、跟进、退修。不含发布。
 
 [任务 / 交付物 / 验收标准 / 版本或参考 / 禁改项]（已说明的沿用）
 
-现在按可独立验收的成果和依赖分工。先找原对话，缺一位开一条，写清范围、禁改项和交接顺序。
+现在理清本轮目标和保留项。开工、换批或返修前先查工作区，核对并保存上轮交付，确保能回退，不覆盖他人改动。
 
-让负责人在各自对话接单时确认范围，样本可用即报位置，遇阻或要求变化即报问题，完工及返修后报位置、版本、证据和未验项。
+按可独立验收的成果分工，先找原对话，缺一位开一条。说清谁先交什么、谁接着做。
 
-按 ID 和轮次主动等候、读回执、追问。向我简报「职责｜对话名或标识｜是否接单｜下一步或在等谁」后继续跟进。
+让负责人在各自对话接单时确认范围，样本可用即报位置，遇阻或要求变化即报问题，完工及返修后报版本、位置、证据和未验项。
 
-追加需求默认不打断原任务。缺工具或权限就说明，先做能做的。按同一版合起来验收，问题退回原对话，复验后交付。</code></pre>
+按 ID 和轮次主动读回执、追问。向我简报「职责｜对话名或标识｜是否接单｜下一步或在等谁」后继续推进。追加需求默认不打断原任务。按同一版验收，问题退回原对话，复验后保存结果并交付。</code></pre>
   </div>
   <div class="jumps">
-    <a href="#general">五步分工</a>
+    <a href="#general">六步流程</a>
     <a href="#owners">开负责人对话</a>
     <a class="primary" href="#template">派工提示词</a>
     <a href="#reports">收回执</a>
@@ -93,10 +93,12 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
     <div class="toc-groups">
       <div>
         <a href="#start">给总 Agent 的启动提示词</a>
-        <a class="toc-part" href="#general">01 · 通用篇 · 五步分工</a>
+        <a class="toc-part" href="#general">01 · 通用篇 · 六步流程</a>
+        <a href="#requirements">听清本轮需求</a>
+        <a href="#baseline">开工前保存版本</a>
         <a href="#owners">在当前项目开对话</a>
         <a href="#template">给负责人的派工提示词</a>
-        <a href="#reports">约定回报和收件</a>
+        <a href="#reports">回报和跟进</a>
         <a href="#inbox">中途收到新需求</a>
         <a href="#review">验收、返修和交接</a>
       </div>
@@ -115,53 +117,55 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 </aside>
 <div class="chapters">
 <section aria-labelledby="general-title">
-  <div class="part-head" id="general"><small>01 · 通用篇</small><h2 id="general-title">总 Agent 通常分五步做</h2></div>
-  <p>改会务材料，用一条总对话带三条负责人对话。议程统一事实，听众手册和主持人手卡就能分头写、单独改。</p>
+  <div class="part-head" id="general"><small>01 · 通用篇</small><h2 id="general-title">总 Agent 从接到任务到交付的六步</h2></div>
+  <h3 id="requirements">1 · 用户说了很多，这一轮做到哪里？</h3>
+  <p>总 Agent 按用户最后的意思整理口述。标出哪句改口替换了旧要求、哪些行为必须保留、哪些想法留到以后。把本轮终点写成「用户做什么，应该看到什么结果」。只有缺少会改变分工或验收的关键决定时才问。</p>
+  <h3 id="baseline">2 · 动手前，怎样保证能退回上一版？</h3>
+  <p>第一批开工、换批或返修前，总 Agent 只让涉及同一处改动的负责人停在可交接的位置，其他工作继续。核对上轮交付，在当前仓库运行 <code>git status --short --branch</code>，看清分支和工作区改动。</p>
+  <p>工作区干净且版本正确，记下提交号即可。上轮已完成但还没提交，先查清归属，只提交获准文件并复查。保留他人的改动，必要时另用独立工作区。没有提交权限或不用 Git 时，另存带版本标记的副本，确认能打开。</p>
+  <details><summary>用 Git 核对仓库、改动和可回退的版本</summary>
   <ol>
-    <li><strong>定交付和版本。</strong> 按议程第 3 版把三点演讲改成观众提问，保留旧二维码，只交两份预览，不发布。</li>
-    <li><strong>按成果和依赖拆分。</strong> 议程负责人先交三点这行样本，两位编辑据此写手册和手卡。</li>
-    <li><strong>在当前项目开对话。</strong> 复用议程对话，分别新开缺少的手册和手卡对话。</li>
-    <li><strong>派工、收回报。</strong> 让编辑先找旧演讲的引用，样本一到就转给两边，确认采用同一版。</li>
-    <li><strong>合起来验收。</strong> 对照手册读报幕，发现说法不一致就退回原负责人，修完再对读。</li>
-  </ol>
-  <h3 id="owners">在当前项目开几条对话，怎么开</h3>
-  <p><strong>用户已明确要求开对话和派工，就直接做。</strong> 只给文章链接不代表授权。要让总 Agent 现在执行，请发送<a href="#start">启动提示词</a>。</p>
-  <ul>
-    <li><strong>按成果定数量。</strong> 能独立验收、以后还要单独返修的成果，各用一条长期对话。同一人维护的小改合到原对话。临时子 Agent 可做一次检查，不能代替负责人对话。</li>
-    <li><strong>先找再开。</strong> 查当前项目的对话和最近交接，缺一位开一条。核对项目归属，逐条发<a href="#template">派工提示词</a>，约好<a href="#reports">怎么回报</a>。开不了就列出缺口，先做能做的。</li>
-    <li><strong>共享文件只留一人写。</strong> 其他人交差异。先定共同输入，再分头做，等样本时先做独立部分。</li>
-  </ul>
-  <details><summary>在 Codex 里怎样查、开、发、收</summary>
-  <ol>
-    <li>用 <code>list_projects</code> 确认项目，对照 <code>list_threads</code> 返回的 <code>projectId</code> 和工作目录找本地对话，用 <code>read_thread</code> 读交接。</li>
-    <li>用 <code>create_thread</code> 指定目标 <code>projectId</code>，首条消息派工。按需用 <code>move_thread_to_sidebar_section</code> 整理侧栏，分组不决定项目归属。</li>
-    <li>用 <code>send_message_to_thread</code> 续派、退修或定向回报。创建和跨对话发送都须在用户明确许可内，其他对话不能代为授权。</li>
-    <li>记下 <code>threadId</code>、<code>hostId</code> 和轮次。用 <code>wait_threads</code> 等待，再用 <code>read_thread</code> 核对本轮回执。超时查状态，不能算完成。</li>
+    <li>用 <code>git rev-parse --show-toplevel</code> 核对仓库，用 <code>git rev-parse --short HEAD</code> 查提交号。</li>
+    <li>有改动就用 <code>git diff</code> 和 <code>git diff --cached</code> 分别看未暂存、已暂存的内容，另查未跟踪文件。来源不明的改动留在原处。另开工作区时，核实其中包含上轮交付。</li>
+    <li>核对获准文件内的全部差异，再用 <code>git add -- 文件路径</code>，复查 <code>git diff --cached</code>。确认没有夹带其他改动才用 <code>git commit -m "保存已核准的交付"</code>。随后复查状态和提交号。不要全量暂存、清空工作区或强行提交半成品。</li>
   </ol>
   </details>
-
-  <h3 id="template">发给每位负责人的派工提示词</h3>
-  <p>填好方括号，删掉不适用的上下游要求和回报方式再发。</p>
+  <h3 id="owners">3 · 在当前项目找谁负责，要开几条对话？</h3>
+  <p><strong>用户已明确要求开对话和派工，就直接做。</strong> 链接本身不授权。要让总 Agent 立即执行，请发送<a href="#start">启动提示词</a>。</p>
+  <p>总 Agent 在当前项目查已有对话和最近交接。能独立验收、以后还要单独返修的成果，分别交给固定负责人。同一负责人能处理的小改合到原对话。缺一位就新开一条，核对项目归属。临时子 Agent 可做一次检查，不能代替负责人对话。</p>
+  <details><summary>在 Codex 里如何查找、创建和跟进对话</summary>
+  <p>先核对工具和用户授权。用 <code>list_projects</code> 确认项目，对照 <code>list_threads</code> 返回的 <code>projectId</code> 和工作目录找本地对话，用 <code>read_thread</code> 读交接。</p>
+  <p>用 <code>create_thread</code> 指定目标 <code>projectId</code>，首条消息派工。侧栏分组不决定项目归属。用 <code>send_message_to_thread</code> 续派或退修，其他对话不能代用户授权。</p>
+  <p>记下 <code>threadId</code>、<code>hostId</code> 和轮次。用 <code>wait_threads</code> 等待，再用 <code>read_thread</code> 读本轮回执。超时查状态。缺工具或权限就说明哪些没能执行，先做其余部分。</p>
+  </details>
+  <h3 id="template">4 · 怎么派工，谁先做，谁等谁？</h3>
+  <p>总 Agent 在首条消息里指定谁先写出共同约定、交什么样本、谁接着用。一份共享文件只留一位负责人写，其他人交差异。</p>
+  <p>互不依赖的部分同时开工。需要样本的负责人先做不依赖它的部分。总 Agent 不必等所有人交齐才安排下一步，只在用到样本前收齐相关回执，核对版本并转交。依赖样本的部分收到后再做。</p>
+  <p>把下面的提示词逐条填好，删掉不适用的要求再发。</p>
   <div class="cmd">
     <div class="cmd-bar"><span role="status">派工提示词</span><button type="button" aria-label="复制派工提示词" hidden>复制提示词</button></div>
-    <pre><code>你负责[职责]，第[轮次]轮按[版本和要求]交[成果及位置]。只改[范围]，保留[行为]，禁止[操作]。共享文件只由[负责人]写。
+    <pre><code>你负责[成果]，第[轮次]轮从[版本]接手。先核对上一轮交付和可回退版本。只改[范围]，保留[内容]，禁止[操作]。[共享文件]只由[负责人]写。
 
-先做独立部分，等我确认[上游样本]再合入。先交[样本]，由我转给[下游]。自查[正常情况]和[反例]。
+现在先做[独立部分]。由[负责人]先给出[共同约定和样本]，我核对后转给[接手人]。收到[所需样本]再做[依赖部分]。按[用户步骤和预期结果]自查。
 
-在本对话写回执，带上职责、轮次和版本，我按 ID 读取。仅当工具可用且用户明确授权你主动回报时，才改发到[总对话 ID]。
+在本对话写回执，注明职责、轮次和版本，我按 ID 读取。只有工具可用且用户明确授权你主动回报，才改发到[总对话 ID]。
 
-接单即确认范围。样本可用即报位置和接手人。遇阻或要求变化即报影响和待定问题，只停相关部分。完工及返修后报成果位置、改动、检查证据、未验项及原因，由我合起来验收。</code></pre>
+接单即确认范围。样本可用即报位置。遇阻或要求变化即报影响和待定问题，只停相关部分。完工和返修后报成果位置、改动、验证步骤、结果及未验项，由我验收。</code></pre>
   </div>
-  <h3 id="reports">负责人何时回报，总 Agent 怎么收</h3>
-  <p><strong>已发出 → 已接单 → 有产出 → 验收通过。</strong> 总 Agent 按 ID 主动读本轮回执，没接单就查是否送达、缺什么输入。遇阻先补材料或找人定夺。只说「做完了」就追问版本、位置和检查证据。</p>
-  <blockquote>议程组第 2 轮，第 3 版第 6 行定了，三点改为「观众举手提问」。手册和手卡可以开改了，我继续核对其他时段。</blockquote>
-  <p>样本能用就回报，不等整份议程完工。总 Agent 核对第 6 行，转给两位编辑，确认都已收到。</p>
-  <h3 id="inbox">收到追加需求，先看用户让你等到哪一步</h3>
-  <p><strong>新消息默认追加，原任务继续。</strong> 只有明确改口、暂停、取消或要求冲突时才调整，通知受影响的人，记下停在哪一步。</p>
-  <p>「安排完再看」就派完再分析。「这版验完再看」就先记下需求，等返修和复验结束后主动接着做。</p>
-  <h3 id="review">同一版怎么验，哪里错就退给谁</h3>
-  <p>手册写「举手提问」，手卡却请嘉宾上台。把两处原句和议程第 3 版退给手卡编辑，改完再对读。若议程有误，先更正，再让两边按新版复查。</p>
-  <p>交付两份预览时列明依据、检查结果和未验项。尚未发布，旧二维码的线上落地页留到获准发布后再验。</p>
+  <h3 id="reports">5 · 负责人什么时候回报，总 Agent 怎么跟进？</h3>
+  <p>默认由负责人在自己的对话写回执，总 Agent 按 ID 主动读。只有用户明确授权且工具可用，负责人才改为定向发回指定总对话。</p>
+  <ul>
+    <li><strong>派工后</strong>，核对本轮接单回执，向用户简报谁已接单、下一步等谁。没回就查消息是否送达、是否缺输入，再回原对话追问。</li>
+    <li><strong>样本能交接时</strong>，负责人立即报位置，不必等整项完工。总 Agent 核对版本，转给下一位并确认收到。</li>
+    <li><strong>遇阻或要求变化时</strong>，总 Agent 补齐输入或请有决定权的人裁定，通知受影响的负责人。其他部分继续。</li>
+    <li><strong>完工或返修后</strong>，总 Agent 对照回执打开成果。缺版本、验证步骤或结果，就回原对话补证据。</li>
+  </ul>
+  <h4 id="inbox">用户追加要求，手里的任务怎么办？</h4>
+  <p>新消息默认追加，只有明确改口、暂停、取消或要求冲突才调整原任务。「安排完再看」就派完再分析。「验完再看」先记下需求，等原任务复验完成再主动接着做。</p>
+  <h3 id="review">6 · 怎样验收，出错退给谁，交付后留下什么？</h3>
+  <p>总 Agent 把各份成果放到同一版，按用户步骤从头走到尾，尤其检查两位负责人交接的地方，再试必须保留的行为。</p>
+  <p>哪一处不符，就把版本、复现步骤、实际结果和预期发回原负责人。共同依据有误，先请维护它的人修正，再通知所有受影响的负责人。修完复验原问题和相邻步骤。</p>
+  <p>验过后按第 2 步保存交付版本。逐项写明谁对什么做了什么、怎么验的、结果如何、还有什么没验、现在等谁、条件满足后由谁继续。如果有遗漏，复盘时写明原因和下轮要补的检查。</p>
 </section>
 
 <section aria-labelledby="frostleaf-title">
