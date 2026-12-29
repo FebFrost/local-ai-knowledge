@@ -62,18 +62,28 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <div class="intro">
   <div class="crumb"><a href="index.html">首页</a> / <span>Agent 协作</span></div>
   <h1>总 Agent 如何分工、开对话和验收</h1>
-  <p class="desc"><strong>每完成一步，总 Agent 都要在总对话主动向用户汇报进度。</strong> 每次写明百分比、已完成任务数/预计总任务数，再用一句话说清当前在做什么。图形进度条可选。</p>
+  <p><strong>协作规范 <data value="1.0.1">1.0.1</data> · 2026-12-29</strong></p>
+  <p>总 Agent 每次先读当前项目的<a href="#local-version">本地记录</a>，再与页面版号对照。没有有效记录，不能默认已用最新版。</p>
+  <p>本版新增版本核对，明确负责人对话怎么复用、命名和标记状态，并复核进度汇报要求。 <strong><a href="#changelog">查看更多</a></strong></p>
+  <p>同版跳过已核对项。落后时，从旧到新只读本地版本之后的变更和对应正文。首次或无有效记录，从<a href="#v1-0-0">1.0.0</a> 开始，先读通用篇，游戏案例按需看。</p>
+  <p class="desc" id="progress"><strong>每完成一步，总 Agent 都要在总对话主动向用户汇报进度。</strong> 每次写明百分比、已完成任务数/预计总任务数，再用一句话说清当前在做什么。图形进度条可选。</p>
   <p><strong>汇报示例</strong>　37% · 7/19 · 界面负责人已交回预览，总 Agent 正在核对交互。</p>
   <p>总 Agent 在当前对话定目标、分工和验收。安排负责人对话时，先看两条规则。</p>
   <ol>
-    <li><strong>开在哪？</strong> 在当前任务所属项目里，先找同职责的在用对话，缺少才新开。派工前确认对话属于这个项目。</li>
-    <li><strong>怎么命名？</strong> 「主版本.次版本-MMDD 简短职责」，例如「3.1-1229 背包交互」。迭代目标不带补丁号。用一个半角连字符接当天月日，各补足两位，不加年份或分隔符。2026 年 12 月 29 日写作 1229。日期后空一格再写职责。<br>常规对话不加后缀。业务上需要单独检索时，在标题末尾用括号标明状态，如（已弃用）、（已过期）。旧标题示例「3.0-1205 背包布局探索（已弃用）」。</li>
+    <li id="project"><strong>开在哪？</strong> 在当前任务所属项目里，先找同职责的在用对话，缺少才新开。派工前确认对话属于这个项目。</li>
+    <li id="naming"><strong>怎么命名？</strong> 「主版本.次版本-MMDD 简短职责」，例如「3.1-1229 背包交互」。3.1 是项目迭代目标，不带补丁号，和协作规范的版号分开。用一个半角连字符接当天月日，各补足两位，不加年份或分隔符。2026 年 12 月 29 日写作 1229。日期后空一格再写职责。<br>常规对话不加后缀。业务上需要单独检索时，在标题末尾用括号标明状态，如（已弃用）、（已过期）。旧标题示例「3.0-1205 背包布局探索（已弃用）」。</li>
   </ol>
   <p><strong>听清需求 → 保存当前版本 → 按职责开对话 → 派工 → 收回报 → 验收和交接</strong></p>
   <h2 id="start">给总 Agent 的启动提示词</h2>
   <div class="cmd">
     <div class="cmd-bar"><span role="status">启动提示词</span><button type="button" aria-label="复制启动提示词" hidden>复制提示词</button></div>
-    <pre><code>你在本对话做总 Agent，负责调度和验收。我授权你仅为本任务在当前项目新建或复用多条负责人对话，向这些对话派工、跟进、退修。不含发布。
+    <pre><code>你在本对话做总 Agent，负责调度和验收。
+
+每次先读当前项目的 agent-dispatch.version，再从 https://febfrost.github.io/local-ai-knowledge/agent-dispatch.html 取当前规范版号对照。Git 项目在 git rev-parse --git-common-dir 返回的目录查找，非 Git 项目在本地工作目录查找。
+
+同版跳过已核对项。落后时按时间顺序只读后续变更及对应正文。无有效记录从 1.0.0 开始，先读通用篇。核对并应用后才写回一行实际采用的规范版号，读回确认，不提交。本地版本更高或线上版号无法确认时，保留原记录并说明差异，不报一致。
+
+我授权你仅为本任务在当前项目新建或复用多条负责人对话，向这些对话派工、跟进、退修。不含发布。
 
 [任务 / 交付物 / 验收标准 / 版本或参考 / 禁改项]（已说明的沿用）
 
@@ -83,7 +93,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 
 按可独立验收的成果分工。在任务所属项目按职责查找，核对版本和状态，优先续派给在用对话，缺少才新开。确认项目归属后派工，说清谁先交什么、谁接着做。
 
-新对话命名为「主版本.次版本-MMDD 简短职责」。用迭代目标版本，不带补丁号。一个半角连字符「-」后接当天月日，各补足两位，不加年份或分隔符，空一格再写职责。常规对话不加后缀。业务上需要单独检索时，在标题末尾用括号标明状态，如（已弃用）、（已过期）。
+新对话命名为「主版本.次版本-MMDD 简短职责」。用项目迭代目标，不带补丁号，不用规范版号。一个半角连字符「-」后接当天月日，各补足两位，不加年份或分隔符，空一格再写职责。常规对话不加后缀。业务上需要单独检索时，在标题末尾用括号标明状态，如（已弃用）、（已过期）。
 
 让负责人在各自对话接单时确认范围，样本可用即报位置，遇阻或要求变化即报问题，完工及返修后报版本、位置、证据和未验项。
 
@@ -120,6 +130,10 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
         <a href="#gate">修一处影响别处，退给谁？</a>
         <a href="#woods">何时只让一位负责人改？</a>
         <a href="#handoff">交接时还缺什么证据？</a>
+        <a class="toc-part" href="#changelog">03 · 版本记录</a>
+        <a href="#local-version">当前项目采用了哪一版？</a>
+        <a href="#v1-0-0">1.0.0 · 2026-12-28</a>
+        <a href="#v1-0-1">1.0.1 · 2026-12-29</a>
       </div>
     </div>
     <a class="sep" href="#top">↑ 返回页首</a>
@@ -272,6 +286,20 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
   <blockquote><p>请用玩家这版模拟在 A-01 电机旁换弹，再离开门柱重复一次。检查白环和电机的绘制顺序，保留原来的换弹时间。请回报两个位置的测试步骤和结果。</p></blockquote>
   <p>总 Agent 收回结果后，先查白环是否画在电机之后、离开门柱后是否仍跟随角色。顺序错了就退回机制负责人修正。若两处都通过，总 Agent 再按项目约定，请「浏览器统一调度与验收」负责人复查实际光照，拿到同版本画面再判断。</p>
   <div class="back"><a href="#top">↑ 返回页首</a><a href="#general">通用篇</a><a href="#inbox">验收中追加需求</a></div>
+</section>
+
+<section aria-labelledby="changelog-title">
+  <div class="part-head" id="changelog"><small>03 · 协作规范</small><h2 id="changelog-title">版本记录（Changelog）</h2></div>
+  <h3 id="local-version">当前项目采用了哪一版？</h3>
+  <p>每个项目只用一个本地文件 <code>agent-dispatch.version</code>，只写一行实际采用的规范版号，例如 <code>1.0.1</code>。不提交到仓库，也不用网页缓存、全局记录或记忆代替。</p>
+  <p>Git 项目把文件放在 <code>git rev-parse --git-common-dir</code> 输出的目录中，普通仓库通常是 <code>.git/agent-dispatch.version</code>。非 Git 项目放在该项目的本地工作目录。</p>
+  <p>每次先读记录，再核对页面。打开文章不等于已采用。逐项核对并应用后，才写回版号并读回确认。本地版号更高或无法确认线上版号时，保留原记录，说明原因，不降级、不报一致。</p>
+  <h3 id="v1-0-0">1.0.0 · 2026-12-28</h3>
+  <p>首次使用从这里开始。站点版本 <code>120a41e</code> 已有<a href="#general">六步流程</a>和<a href="#template">派工提示词</a>，要求总 Agent <a href="#progress">每完成一步主动向用户汇报</a>。当时还没有统一的对话标题格式。</p>
+  <h3 id="v1-0-1">1.0.1 · 2026-12-29</h3>
+  <p><strong>新增版本核对。</strong> 按<a href="#local-version">本地记录</a>判断要补读哪些变更。<a href="#start">启动提示词</a>也加入了这一步。</p>
+  <p><strong>明确对话归属和命名。</strong> 在<a href="#project">任务所属项目</a>按职责<a href="#owners">查找并复用在用对话</a>。核对<a href="#naming">标题格式和状态后缀</a>，标题中的 3.1 是项目迭代目标，1.0.1 是本指南的规范版号。</p>
+  <p><strong>复核进度汇报。</strong> 每次写明百分比、已完成任务数/预计总任务数和当前步骤，进度条可选。对照<a href="#progress">汇报示例</a>和<a href="#reports">汇报时点</a>检查。</p>
 </section>
 </div>
 </article></main>
