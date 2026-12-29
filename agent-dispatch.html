@@ -68,18 +68,20 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <div class="intro">
   <div class="crumb"><a href="index.html">首页</a> / <span>Agent 协作</span></div>
   <h1>总 Agent 如何分工、开对话和验收</h1>
-  <p><strong>给总 Agent · 协作规范 <data value="1.0.2">1.0.2</data> · 2026-12-29</strong></p>
+  <p><strong>给总 Agent · 协作规范 <data value="1.0.3">1.0.3</data> · 2026-12-29</strong></p>
   <p class="desc field"><strong>先读版本、落后逐版核对</strong>：总 Agent 先把项目的 <a href="#local-version">agent-dispatch.version</a> 与本页版本对照，同版跳过已核对项，落后就按<a href="#changelog">更新日志</a>从旧到新补读变更和对应正文，无有效记录则从 <a href="#v1-0-0">1.0.0</a> 通用篇开始。</p>
   <blockquote>
     <p class="updates"><strong>版本更新</strong> <strong><a href="#changelog">查看更多</a></strong></p>
     <ul>
+      <li><a href="#v1-0-3">1.0.3</a> 补充 AgentMouse 项目链接、适用范围和 Chrome 扩展桥说明。</li>
       <li><a href="#v1-0-2">1.0.2</a> 新增鼠标模拟规则，整理开篇的版本核对和汇报格式。</li>
       <li><a href="#v1-0-1">1.0.1</a> 新增版本核对，明确负责人对话的项目归属、复用和命名，复核进度汇报要求。</li>
     </ul>
   </blockquote>
   <p class="field" id="progress"><strong>汇报格式</strong>：总 Agent 每完成一步，都要在总对话主动向用户汇报「百分比 · 已完成任务数/预计总任务数 · 当前步骤简述」。进度条可选。</p>
   <blockquote><p><strong>汇报示例</strong>　37% · 7/19 · 界面负责人已交回预览，总 Agent 正在核对交互。</p></blockquote>
-  <p class="field" id="mouse"><strong>鼠标模拟</strong>：总 Agent、负责人和子 Agent 在每条对话中都要优先用不干扰用户的方式操作。需要鼠标时，一律用 AgentMouse 独立指针，不抢焦点。独立指针不可用就停止相关操作，不擅自改用系统鼠标。</p>
+  <p class="field" id="mouse"><strong>鼠标模拟</strong>：<a href="https://github.com/Mint-hfut/AgentMouse">AgentMouse</a> 是可接入 Codex 的第三方 MCP 服务。它能在 Windows 10/11 x64 上为后台窗口截图、点击和输入文字。读代码、改文件或运行命令无需用它。通过 AgentMouse 操作 Chrome 另需扩展桥。接通扩展桥不代表已获访问许可。</p>
+  <p>总 Agent、负责人和子 Agent 在每条对话中都要优先用不干扰用户的方式操作。需要鼠标时，一律用 AgentMouse 独立指针，不抢焦点。独立指针不可用就停止相关操作，不擅自改用系统鼠标。</p>
   <p>即使使用独立指针，操作可能发声或限制用户移动鼠标时，也要先说明影响，征得用户明确同意。比如 Steam 截图可能发出提示音，后台运行的 Minecraft 可能锁住鼠标。</p>
   <ol>
     <li id="project"><strong>开在哪？</strong> 在当前任务所属项目里，先找同职责的在用对话，缺少才新开。派工前确认对话属于这个项目。</li>
@@ -150,6 +152,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
         <a href="#v1-0-0">1.0.0 · 2026-12-28</a>
         <a href="#v1-0-1">1.0.1 · 2026-12-29</a>
         <a href="#v1-0-2">1.0.2 · 2026-12-29</a>
+        <a href="#v1-0-3">1.0.3 · 2026-12-29</a>
       </div>
     </div>
     <a class="sep" href="#top">↑ 返回页首</a>
@@ -309,10 +312,10 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <section aria-labelledby="changelog-title">
   <div class="part-head" id="changelog"><small>03 · 协作规范</small><h2 id="changelog-title">更新日志（Changelog）</h2></div>
   <h3 id="local-version">当前项目采用了哪一版？</h3>
-  <p>当前规范版本为 1.0.2。先读项目的 <code>agent-dispatch.version</code>。若本地记录为 1.0.1，只核对 <a href="#v1-0-2">1.0.2</a>。若为 1.0.0，先核对 <a href="#v1-0-1">1.0.1</a>，再核对 <a href="#v1-0-2">1.0.2</a>。</p>
+  <p>当前规范版本为 1.0.3。先读项目的 <code>agent-dispatch.version</code>。若本地记录为 1.0.2，只看 <a href="#v1-0-3">1.0.3</a> 的补充说明。若为 1.0.1，从 <a href="#v1-0-2">1.0.2</a> 开始补读。若为 1.0.0，从 <a href="#v1-0-1">1.0.1</a> 开始补读。</p>
   <p>同版跳过已核对项。落后时，从旧到新只补读高于本地版本的条目和对应正文。无有效记录，从<a href="#v1-0-0">1.0.0</a> 的通用篇开始。</p>
   <p>Git 项目把文件放在 <code>git rev-parse --git-common-dir</code> 输出的目录中，普通仓库通常是 <code>.git/agent-dispatch.version</code>。非 Git 项目放在该项目的本地工作目录。</p>
-  <p>核对并应用后才写回一行实际采用的规范版本，例如只写 <code>1.0.2</code>，再读回确认。文件不提交，不用网页缓存、全局记录或记忆代替。本地版本更高或无法确认线上版本时，保留原记录，说明原因，不降级、不报一致。</p>
+  <p>核对并应用后才写回一行实际采用的规范版本，例如只写 <code>1.0.3</code>，再读回确认。文件不提交，不用网页缓存、全局记录或记忆代替。本地版本更高或无法确认线上版本时，保留原记录，说明原因，不降级、不报一致。</p>
   <h3 id="v1-0-0">1.0.0 · 2026-12-28</h3>
   <p>统一对话命名前的版本，已包含<a href="#general">六步流程</a>和<a href="#template">派工提示词</a>，要求总 Agent <a href="#progress">每完成一步主动向用户汇报</a>。</p>
   <h3 id="v1-0-1">1.0.1 · 2026-12-29</h3>
@@ -322,6 +325,8 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
   <h3 id="v1-0-2">1.0.2 · 2026-12-29</h3>
   <p><strong>新增<a href="#mouse">鼠标模拟</a>规则。</strong> 总 Agent、负责人和子 Agent 需要鼠标时只用 AgentMouse 独立指针。不可用就停下相关操作。即使使用独立指针，可能发声或限制用户移动鼠标时，也须先说明影响并征得用户明确同意。<a href="#start">启动提示词</a>和<a href="#template">派工提示词</a>已同步。</p>
   <p><strong>整理开篇。</strong> 将<a href="#local-version">版本核对</a>、更新记录、<a href="#progress">汇报格式和示例</a>分开，方便逐项核对。</p>
+  <h3 id="v1-0-3">1.0.3 · 2026-12-29</h3>
+  <p>本版仅补充<a href="#mouse">鼠标模拟说明</a>，附 AgentMouse 上游链接，说明它在 Codex 中的用途、适用环境和 Chrome 扩展桥的权限边界。沿用 1.0.2 的操作规则。</p>
 </section>
 </div>
 </article></main>
