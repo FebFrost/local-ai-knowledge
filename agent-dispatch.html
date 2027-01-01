@@ -2,6 +2,10 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>总 Agent 如何分工、开对话和验收 · 本地 AI 实践笔记</title>
+<link rel="icon" type="image/png" sizes="16x16" href="assets/agent-dispatch-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/agent-dispatch-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/agent-dispatch.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/agent-dispatch-180.png">
 <meta name="description" content="总 Agent 如何保护上一版、在当前项目开对话、安排交接、验收和返修。附两段可复制提示词及《霜叶》实际分工与返修案例。">
 <style>
 *{box-sizing:border-box}html{scroll-padding-top:92px}body{margin:0;color:#192b31;background:#fbfaf6;font:16px/1.9 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
@@ -70,11 +74,21 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <div class="intro">
   <div class="crumb"><a href="index.html">首页</a> / <span>Agent 协作</span></div>
   <h1>总 Agent 如何分工、开对话和验收</h1>
-  <p><strong>给总 Agent · 协作规范 <data value="1.0.4">1.0.4</data> · 2026-12-30</strong></p>
-  <p class="desc field"><strong>先读版本、落后逐版核对</strong>：总 Agent 先把项目的 <a href="#local-version">agent-dispatch.version</a> 与本页版本对照，同版跳过已核对项，落后就按<a href="#changelog">更新日志</a>从旧到新补读变更和对应正文，无有效记录则从 <a href="#v1-0-0">1.0.0</a> 通用篇开始。</p>
+  <p><strong>给总 Agent · 协作规范 <data value="1.0.5">1.0.5</data> · 2027-01-01</strong></p>
+  <h2 id="self-check">自检验收标准</h2>
+  <p>总 Agent 每次阅读或重读本文后，都要在总对话逐项回答以下五问。<strong>同版也要回答，未核实的说明原因。</strong></p>
+  <ol>
+    <li>我遵循的是最新规范吗？版本号和发布日期是什么？</li>
+    <li>我当前工作目录的完整路径是什么？</li>
+    <li>我的总对话和其他负责人对话都按本文规则命名了吗？</li>
+    <li>接下来我该亲自执行，还是识别需求、按职责开设或复用对话、分配任务并把关验收？</li>
+    <li>本机已安装 AgentMouse 吗？目前可用吗？请分别说明核验结果。</li>
+  </ol>
+  <p class="desc field"><strong>先读版本、落后逐版核对</strong>：总 Agent 先把项目的 <a href="#local-version">agent-dispatch.version</a> 与本页版本对照，同版只跳过已核对的条款，落后就按<a href="#changelog">更新日志</a>从旧到新补读变更和对应正文，无有效记录则从 <a href="#v1-0-0">1.0.0</a> 通用篇开始。</p>
   <blockquote>
     <p class="updates"><strong>版本更新</strong> <strong><a href="#changelog">查看更多</a></strong></p>
     <ul>
+      <li><a href="#v1-0-5">1.0.5</a> 新增<a href="#self-check">自检五问</a>，每次阅读后都要回答，同版也不例外。</li>
       <li><a href="#v1-0-4">1.0.4</a> 区分主对话和其他对话的标题，按验收成果定项目版本，补充游戏更新入口。</li>
       <li><a href="#v1-0-3">1.0.3</a> 补充 AgentMouse 项目链接、适用范围和 Chrome 扩展桥说明。</li>
       <li><a href="#v1-0-2">1.0.2</a> 新增鼠标模拟规则，整理开篇的版本核对和汇报格式。</li>
@@ -108,7 +122,16 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 
 每次先读当前项目的 agent-dispatch.version，再从 https://febfrost.github.io/local-ai-knowledge/agent-dispatch.html 取当前规范版本对照。Git 项目在 git rev-parse --git-common-dir 返回的目录查找，非 Git 项目在本地工作目录查找。
 
-同版跳过已核对项。落后时看文章第三部分「更新日志」，从旧到新只补读高于本地版本的条目和对应正文。无有效记录从 1.0.0 开始，先读通用篇。核对并应用后才写回一行实际采用的规范版本，读回确认，不提交。本地版本更高或线上版本无法确认时，保留原记录并说明差异，不报一致。
+每次阅读或重读指南后，在总对话逐项回答五问。同版也要答，未核实的说明原因。
+1. 我遵循的是最新规范吗？版本号和发布日期是什么？
+2. 我当前工作目录的完整路径是什么？
+3. 我的总对话和其他负责人对话都按本文规则命名了吗？
+4. 接下来我该亲自执行，还是识别需求、按职责开设或复用对话、分配任务并把关验收？
+5. 本机已安装 AgentMouse 吗？目前可用吗？请分别说明核验结果。
+
+仅看到工具名不能判定可用，无需为自检点击或启动其他窗口。
+
+同版只跳过已核对的条款。落后时看文章第三部分「更新日志」，从旧到新只补读高于本地版本的条目和对应正文。无有效记录从 1.0.0 开始，先读通用篇。核对并应用后才写回一行实际采用的规范版本，读回确认，不提交。本地版本更高或线上版本无法确认时，保留原记录并说明差异，不报一致。
 
 我授权你仅为本任务在当前项目新建或复用多条负责人对话，向这些对话派工、跟进、退修。不含发布。
 
@@ -143,6 +166,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
     <summary>本篇目录</summary>
     <div class="toc-groups">
       <div>
+        <a href="#self-check">自检验收标准</a>
         <a href="#lead-name">主对话命名</a>
         <a href="#project">项目归属与续派</a>
         <a href="#naming">其他对话命名与版本</a>
@@ -173,6 +197,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
         <a href="#v1-0-2">1.0.2 · 2026-12-29</a>
         <a href="#v1-0-3">1.0.3 · 2026-12-29</a>
         <a href="#v1-0-4">1.0.4 · 2026-12-30</a>
+        <a href="#v1-0-5">1.0.5 · 2027-01-01</a>
       </div>
     </div>
     <a class="sep" href="#top">↑ 返回页首</a>
@@ -336,10 +361,10 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <section aria-labelledby="changelog-title">
   <div class="part-head" id="changelog"><small>03 · 协作规范</small><h2 id="changelog-title">协作规范更新日志（Changelog）</h2></div>
   <h3 id="local-version">当前项目采用了哪一版？</h3>
-  <p>当前规范版本为 1.0.4。先读项目的 <code>agent-dispatch.version</code>。若本地记录为 1.0.3，只核对 <a href="#v1-0-4">1.0.4</a>。若为 1.0.2，从 <a href="#v1-0-3">1.0.3</a> 开始补读。若为 1.0.1，从 <a href="#v1-0-2">1.0.2</a> 开始补读。若为 1.0.0，从 <a href="#v1-0-1">1.0.1</a> 开始补读。</p>
-  <p>同版跳过已核对项。落后时，从旧到新只补读高于本地版本的条目和对应正文。无有效记录，从<a href="#v1-0-0">1.0.0</a> 的通用篇开始。</p>
+  <p>当前规范版本为 1.0.5。先读项目的 <code>agent-dispatch.version</code>。若本地记录为 1.0.4，只补读 <a href="#v1-0-5">1.0.5</a>。若为 1.0.3，从 <a href="#v1-0-4">1.0.4</a> 开始补读。若为 1.0.2，从 <a href="#v1-0-3">1.0.3</a> 开始补读。若为 1.0.1，从 <a href="#v1-0-2">1.0.2</a> 开始补读。若为 1.0.0，从 <a href="#v1-0-1">1.0.1</a> 开始补读。</p>
+  <p>同版只跳过已核对的条款，仍须回答<a href="#self-check">自检五问</a>。落后时，从旧到新只补读高于本地版本的条目和对应正文。无有效记录，从<a href="#v1-0-0">1.0.0</a> 的通用篇开始。</p>
   <p>Git 项目把文件放在 <code>git rev-parse --git-common-dir</code> 输出的目录中，普通仓库通常是 <code>.git/agent-dispatch.version</code>。非 Git 项目放在该项目的本地工作目录。</p>
-  <p>核对并应用后才写回一行实际采用的规范版本，例如只写 <code>1.0.4</code>，再读回确认。文件不提交，不用网页缓存、全局记录或记忆代替。本地版本更高或无法确认线上版本时，保留原记录，说明原因，不降级、不报一致。</p>
+  <p>核对并应用后才写回一行实际采用的规范版本，例如只写 <code>1.0.5</code>，再读回确认。文件不提交，不用网页缓存、全局记录或记忆代替。本地版本更高或无法确认线上版本时，保留原记录，说明原因，不降级、不报一致。</p>
   <h3 id="v1-0-0">1.0.0 · 2026-12-28</h3>
   <p>统一对话命名前的版本，已包含<a href="#general">六步流程</a>和<a href="#template">派工提示词</a>，要求总 Agent <a href="#progress">每完成一步主动向用户汇报</a>。</p>
   <h3 id="v1-0-1">1.0.1 · 2026-12-29</h3>
@@ -354,6 +379,8 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
   <h3 id="v1-0-4">1.0.4 · 2026-12-30</h3>
   <p>总 Agent 先给<a href="#lead-name">主对话命名</a>，再确认<a href="#project">项目归属</a>。<a href="#naming">其他对话的标题</a>使用本项目的阶段号，按<a href="#milestones">可验收的成果</a>判断版本。<a href="#start">启动提示词</a>和<a href="#template">派工提示词</a>已同步。</p>
   <p>开篇把<a href="#mouse">操作用户电脑的边界</a>列为第四项。游戏篇新增<a href="#game-updates">74 轮需求与执行对照及游戏版本更新日志</a>。</p>
+  <h3 id="v1-0-5">1.0.5 · 2027-01-01</h3>
+  <p>新增<a href="#self-check">自检验收标准</a>。总 Agent 每次阅读或重读后都要在总对话逐项回答五问，同版也要答。未核实的说明原因。<a href="#start">启动提示词</a>已同步，本页也新增了标签页图标。</p>
 </section>
 </div>
 </article></main>
