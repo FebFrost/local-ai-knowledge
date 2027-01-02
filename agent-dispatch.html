@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>总 Agent 如何分工、开对话和验收 · 本地 AI 实践笔记</title>
+<title>将这篇文章发给你的AI：总 Agent 如何分工、开对话和验收 · 本地 AI 实践笔记</title>
 <link rel="icon" type="image/png" sizes="16x16" href="assets/agent-dispatch-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/agent-dispatch-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="assets/agent-dispatch.svg">
@@ -22,6 +22,7 @@ aside .toc-part{margin:14px 0 4px;font-weight:700;letter-spacing:.06em;color:#00
 aside a.sep{border-top:1px solid #d2ddd6;border-left:0;padding:14px 0 0;margin-top:14px}
 .crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#556d6d;margin-bottom:10px}.crumb a{text-decoration:none;font-weight:600}.crumb span{background:#dfeee7;color:#0d5b50;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
 h1{font-size:clamp(28px,3.1vw,40px);line-height:1.3;margin:10px 0 12px;text-wrap:balance}
+h1>span{display:block;text-wrap:balance}h1>span>span{white-space:nowrap;overflow-wrap:normal}
 .desc{font-size:17.5px;color:#213a3f;margin:10px 0 16px}
 .intro .field>strong:first-child{color:#005e52;font-size:1.07em}
 .intro blockquote{font-size:.95em;padding-block:10px}
@@ -29,6 +30,7 @@ h1{font-size:clamp(28px,3.1vw,40px);line-height:1.3;margin:10px 0 12px;text-wrap
 .intro blockquote strong{color:#12564d}
 .intro .updates{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px}
 .intro a,code{overflow-wrap:anywhere}
+#dispatch-flow{display:block;margin:16px 0}#dispatch-flow img{display:block;width:100%;height:auto}
 .intro h3{margin:18px 0 4px;padding:0;border:0;font-size:clamp(17px,2vw,19px);line-height:1.4}
 .intro h3+p{margin-top:4px}
 .jumps{display:flex;flex-wrap:wrap;gap:8px}
@@ -73,8 +75,13 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <main><article>
 <div class="intro">
   <div class="crumb"><a href="index.html">首页</a> / <span>Agent 协作</span></div>
-  <h1>总 Agent 如何分工、开对话和验收</h1>
-  <p><strong>给总 Agent · 协作规范 <data value="1.0.6">1.0.6</data> · 2027-01-01</strong></p>
+  <h1><span>将这篇文章发给<span>你的AI：</span></span><span>总 Agent 如何分工、开对话<span>和验收</span></span></h1>
+  <p class="desc"><strong>把本文链接和任务一起发给 AI。</strong>要让它直接开对话派工，请一并发送<a href="#start">启动提示词</a>。</p>
+  <picture id="dispatch-flow">
+    <source media="(max-width: 700px)" srcset="assets/guides/agent-dispatch/dispatch-flow-mobile.webp" width="940" height="1672">
+    <img src="assets/guides/agent-dispatch/dispatch-flow.webp" width="1670" height="941" fetchpriority="high" alt="总 Agent 把首页交给界面对话，登录交给开发对话。用户中途追加海报，插图对话接单，首页和登录照常继续。">
+  </picture>
+  <p><strong>给总 Agent · 协作规范 <data value="1.0.7">1.0.7</data> · 2027-01-02</strong></p>
   <h2 id="self-check">自检验收标准</h2>
   <p>总 Agent 每次阅读或重读本文后，都要在总对话逐项回答以下五问。<strong>同版也要回答，未核实的说明原因。</strong></p>
   <ol>
@@ -88,6 +95,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
   <blockquote>
     <p class="updates"><strong>版本更新</strong> <strong><a href="#changelog">查看更多</a></strong></p>
     <ul>
+      <li><a href="#v1-0-7">1.0.7</a> 新增<a href="#dispatch-flow">分工图解</a>，说明中途追加任务时谁接手、哪些工作继续。</li>
       <li><a href="#v1-0-6">1.0.6</a> 每次成功推送新提交都要更新<a href="#milestones">项目迭代号</a>。普通迭代次版本加一，只有 1.0 要达到 MVP。</li>
       <li><a href="#v1-0-5">1.0.5</a> 新增<a href="#self-check">自检五问</a>，每次阅读后都要回答，同版也不例外。</li>
       <li><a href="#v1-0-4">1.0.4</a> 区分主对话和其他对话的标题，补充游戏更新入口。旧版编号规则已由 <a href="#v1-0-6">1.0.6</a> 纠正。</li>
@@ -154,7 +162,11 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 
 让负责人在各自对话接单时确认范围，样本可用即报位置，遇阻或要求变化即报问题，完工及返修后报版本、位置、证据和未验项。
 
-按 ID 和轮次主动读回执、追问。向我简报「职责｜对话名或标识｜是否接单｜下一步或在等谁」后继续推进。追加需求默认不打断原任务。按同一版验收，问题退回原对话，复验后保存结果并交付。</code></pre>
+按 ID 和轮次主动读回执、追问。向我简报「职责｜对话名或标识｜是否接单｜下一步或在等谁」后继续推进。
+
+追加需求默认不打断原任务。告诉我哪条对话接新任务、哪些原任务继续。明确改口、暂停或取消时按我的要求执行，有冲突只调整相关部分。「安排完再看」就派完再分析，「验完再看」就先记下，等原任务验收通过后主动接着做。
+
+按同一版验收，问题退回原对话，复验后保存结果并交付。</code></pre>
   </div>
   <div class="jumps">
     <a href="#general">六步流程</a>
@@ -169,6 +181,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
     <summary>本篇目录</summary>
     <div class="toc-groups">
       <div>
+        <a href="#dispatch-flow">分工与追加任务图解</a>
         <a href="#self-check">自检验收标准</a>
         <a href="#lead-name">主对话命名</a>
         <a href="#project">项目归属与续派</a>
@@ -203,6 +216,7 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
         <a href="#v1-0-4">1.0.4 · 2026-12-30</a>
         <a href="#v1-0-5">1.0.5 · 2027-01-01</a>
         <a href="#v1-0-6">1.0.6 · 2027-01-01</a>
+        <a href="#v1-0-7">1.0.7 · 2027-01-02</a>
       </div>
     </div>
     <a class="sep" href="#top">↑ 返回页首</a>
@@ -257,7 +271,8 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
     <li><strong>完工或返修后</strong>，总 Agent 对照回执打开成果。缺版本、验证步骤或结果，就回原对话补证据。</li>
   </ul>
   <h4 id="inbox">用户追加要求，手里的任务怎么办？</h4>
-  <p>新消息默认追加，只有明确改口、暂停、取消或要求冲突才调整原任务。「安排完再看」就派完再分析。「验完再看」先记下需求，等原任务复验完成再主动接着做。</p>
+  <p>用户中途插话，默认追加需求。总 Agent 在总对话说明谁接新任务、哪些原任务继续。例如「海报交给插图对话，界面对话继续做首页，开发对话继续做登录。」</p>
+  <p>用户明确改口、暂停或取消时，按要求通知对应负责人。有冲突只调整相关部分，其余工作继续。「安排完再看」就派完再分析。「验完再看」先记下需求，等原任务验收通过后主动接着做。</p>
   <h3 id="review">6 · 怎样验收，出错退给谁，交付后留下什么？</h3>
   <p>总 Agent 把各份成果放到同一版，按用户步骤从头走到尾，尤其检查两位负责人交接的地方，再试必须保留的行为。</p>
   <p>哪一处不符，就把版本、复现步骤、实际结果和预期发回原负责人。共同依据有误，先请维护它的人修正，再通知所有受影响的负责人。修完复验原问题和相邻步骤。</p>
@@ -367,10 +382,10 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
 <section aria-labelledby="changelog-title">
   <div class="part-head" id="changelog"><small>03 · 协作规范</small><h2 id="changelog-title">协作规范更新日志（Changelog）</h2></div>
   <h3 id="local-version">当前项目采用了哪一版？</h3>
-  <p>当前规范版本为 1.0.6。先读项目的 <code>agent-dispatch.version</code>。若本地记录为 1.0.5，只补读 <a href="#v1-0-6">1.0.6</a>。若为 1.0.4，从 <a href="#v1-0-5">1.0.5</a> 开始补读。若为 1.0.3，从 <a href="#v1-0-4">1.0.4</a> 开始补读。若为 1.0.2，从 <a href="#v1-0-3">1.0.3</a> 开始补读。若为 1.0.1，从 <a href="#v1-0-2">1.0.2</a> 开始补读。若为 1.0.0，从 <a href="#v1-0-1">1.0.1</a> 开始补读。</p>
+  <p>当前规范版本为 1.0.7。先读项目的 <code>agent-dispatch.version</code>。若本地记录为 1.0.6，只补读 <a href="#v1-0-7">1.0.7</a>。若为 1.0.4，则从 <a href="#v1-0-5">1.0.5</a> 读到 <a href="#v1-0-7">1.0.7</a>。</p>
   <p>同版只跳过已核对的条款，仍须回答<a href="#self-check">自检五问</a>。落后时，从旧到新只补读高于本地版本的条目和对应正文。无有效记录，从<a href="#v1-0-0">1.0.0</a> 的通用篇开始。</p>
   <p>Git 项目把文件放在 <code>git rev-parse --git-common-dir</code> 输出的目录中，普通仓库通常是 <code>.git/agent-dispatch.version</code>。非 Git 项目放在该项目的本地工作目录。</p>
-  <p>核对并应用后才写回一行实际采用的规范版本，例如只写 <code>1.0.6</code>，再读回确认。文件不提交，不用网页缓存、全局记录或记忆代替。本地版本更高或无法确认线上版本时，保留原记录，说明原因，不降级、不报一致。</p>
+  <p>核对并应用后才写回一行实际采用的规范版本，例如只写 <code>1.0.7</code>，再读回确认。文件不提交，不用网页缓存、全局记录或记忆代替。本地版本更高或无法确认线上版本时，保留原记录，说明原因，不降级、不报一致。</p>
   <h3 id="v1-0-0">1.0.0 · 2026-12-28</h3>
   <p>统一对话命名前的版本，已包含<a href="#general">六步流程</a>和<a href="#template">派工提示词</a>，要求总 Agent <a href="#progress">每完成一步主动向用户汇报</a>。</p>
   <h3 id="v1-0-1">1.0.1 · 2026-12-29</h3>
@@ -390,6 +405,8 @@ th:first-child{width:25%}.route th:nth-child(2){width:31%}
   <h3 id="v1-0-6">1.0.6 · 2027-01-01</h3>
   <p>纠正 1.0.4 的<a href="#milestones">项目迭代号规则</a>。每批新提交成功推送后更新一次，普通迭代的次版本按整数加一，0.9 后接 0.10。只有 1.0 需要达到最小可用版本（MVP）。</p>
   <p>总 Agent 推送成功后核对提交，更新迭代记录和本轮负责人对话标题，详见<a href="#review">验收与交接</a>。<a href="#start">启动提示词</a>与<a href="#template">派工提示词</a>已同步。编号规则不授予推送权限。</p>
+  <h3 id="v1-0-7">1.0.7 · 2027-01-02</h3>
+  <p>新增<a href="#dispatch-flow">分工图解</a>。首页和登录正在做，用户又要一张海报，插图对话接单，前两项继续。<a href="#inbox">追加需求说明</a>和<a href="#start">启动提示词</a>已补充如何向用户说明分工，有冲突时只调整相关部分。</p>
 </section>
 </div>
 </article></main>
